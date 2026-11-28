@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183847">
+<title>Document | JJF</title>
+<link rel="icon" href="static/icon-192.png"><link rel="apple-touch-icon" href="static/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="static/app.css?v=c289c30623"><link rel="stylesheet" href="static/documents.css?v=c289c30623"><link rel="stylesheet" href="static/site.css?v=c289c30623">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="static/site.js?v=c289c30623" data-version="c289c30623" data-pdfjs="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/" defer></script>
+</head>
+<body data-page="reader">
+<header class="topbar"><a class="brand" href="index.html"><img src="static/logo.png" alt="JJF"><span>JJF FROZEN FOODS<small>SOPs and protocols</small></span></a><div class="top-actions"><span id="connection" class="badge" hidden></span><button type="button" id="install" class="button secondary install-button" hidden>Install app</button></div></header>
+
+<div class="app-layout"><aside class="sidebar"><div class="side-label">JJF SOP LIBRARY</div><nav aria-label="Document categories"><a class="nav-item tab-1" data-category="" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span class="nav-long">All SOPs and protocols</span><span class="nav-short">All</span></a><a class="nav-item tab-2" data-category="hazardous-waste" href="index.html?category=hazardous-waste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/></svg><span class="nav-long">Hazardous waste</span><span class="nav-short">HW</span></a><a class="nav-item tab-3" data-category="general-compliance" href="index.html?category=general-compliance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M9 5H6v15h12V5h-3"/><path d="m9 13 2 2 4-4"/></svg><span class="nav-long">General compliance</span><span class="nav-short">General</span></a><a class="nav-item tab-4" data-category="reference-sheets" href="index.html?category=reference-sheets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg><span class="nav-long">Forms, drawings, labels</span><span class="nav-short">Sheets</span></a></nav><div class="sidebar-note">Procedures and reference sheets from JJF Frozen Foods.<p id="side-offline">Documents you open are kept on this device for reading without internet.</p></div></aside>
+
+<main id="main" class="reader-main">
+<a href="index.html" class="text-button" id="back">← SOPs and protocols</a>
+<div class="page-heading"><div><div class="eyebrow" id="eyebrow">DOCUMENT</div><h1 id="title">Loading…</h1><p class="document-status" id="status" hidden></p></div></div>
+<p class="muted" id="description" hidden></p>
+<div class="reader-toolbar" id="downloads"></div>
+<p class="muted" id="reader-note" hidden></p>
+<div class="pdf-tools" id="pdf-tools" hidden>
+ <label class="pdf-contents" id="contents-wrap" hidden><span class="sr-only">Jump to section</span><select id="contents"><option value="">Contents…</option></select></label>
+ <div class="pdf-pager"><button type="button" class="tool" id="prev" aria-label="Previous page">‹</button><span id="page-label" aria-live="polite">Page 1</span><button type="button" class="tool" id="next" aria-label="Next page">›</button></div>
+ <div class="pdf-zoom"><button type="button" class="tool" id="zoom-out" aria-label="Zoom out">−</button><button type="button" class="tool zoom-value" id="zoom-fit" aria-label="Fit page width">100%</button><button type="button" class="tool" id="zoom-in" aria-label="Zoom in">+</button></div>
+</div>
+<div class="pdf-matches" id="matches" hidden></div>
+<p class="notice" id="reader-message" role="status" hidden></p>
+<div class="pdf-pages" id="pdf-pages"></div>
+<article class="section-card document-reading" id="reading" hidden></article>
+<details class="section-card document-sources included-docs" id="included" hidden><summary>Included documents and originals</summary><ul id="included-list"></ul></details>
+</main></div>
+</body></html>

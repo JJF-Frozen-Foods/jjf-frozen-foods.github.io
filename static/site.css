@@ -1,0 +1,59 @@
+/* Additions for the shared SOP library. The app's app.css and documents.css load first. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.install-button{min-height:40px;padding:7px 12px;font-size:13px}
+.document-filters{margin-bottom:10px}
+.document-filters .text-button{flex-shrink:0;margin-bottom:2px}
+mark{background:#ffe7a3;color:inherit;border-radius:3px;padding:0 1px}
+mark.current{background:#f5b83d;box-shadow:0 0 0 2px #f5b83d}
+
+.offline-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;background:var(--pale);color:var(--teal-dark);border-radius:10px;padding:10px 14px;margin:0 0 4px;font-size:14px}
+.offline-bar p{margin:0}
+.offline-bar .button{min-height:40px;padding:8px 14px;font-size:13px}
+
+.document-new{font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;background:var(--teal);border-radius:6px;padding:3px 7px}
+.document-card.latest{border-color:#9cc9cc;box-shadow:0 0 0 1px #9cc9cc,var(--shadow)}
+.match-snippet{font-size:13px;line-height:1.5;color:var(--ink);background:var(--bg);border-left:3px solid var(--teal);border-radius:6px;padding:8px 10px;margin:-6px 0 18px;overflow-wrap:anywhere}
+.match-snippet span{display:block;font-weight:700;color:var(--teal);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.document-sources li.source-match{background:#fffaeb;margin:0 -10px;padding:12px 10px;border-radius:8px}
+
+/* Reader */
+.reader-main .page-heading{margin-bottom:10px}
+.reader-main #description{font-size:14px;max-width:760px}
+.pdf-tools{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;background:rgba(243,246,248,.96);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:10px 0;margin:14px 0 6px;border-bottom:1px solid var(--line)}
+.pdf-contents{flex:1 1 220px;min-width:0;margin:0}
+.pdf-contents select{margin:0;min-height:42px;font-size:14px}
+.pdf-pager,.pdf-zoom{display:flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:2px}
+.tool{min-width:40px;min-height:38px;border:0;background:none;border-radius:8px;font-size:20px;line-height:1;color:var(--navy);font-weight:700}
+.tool:hover{background:var(--pale)}
+.tool:disabled{opacity:.35;cursor:default;background:none}
+.zoom-value{font-size:13px;min-width:56px}
+#page-label{font-size:13px;font-weight:600;color:var(--navy);min-width:96px;text-align:center;white-space:nowrap}
+.pdf-matches{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:8px 0 12px;color:var(--muted);position:sticky;top:0;z-index:11;background:rgba(243,246,248,.96);padding:8px 0}
+.pdf-tools .pdf-matches{position:static;flex-basis:100%;margin:0;padding:0;background:none}
+.pdf-matches[hidden]{display:none}
+.pdf-matches span{margin-right:4px}
+.pdf-matches button{border:1px solid #bccdd4;background:#fff;border-radius:16px;padding:4px 12px;min-height:34px;min-width:38px;font-size:13px;color:var(--navy);font-weight:600}
+.pdf-matches button:hover{background:var(--pale)}
+.pdf-matches button.current{background:var(--teal);border-color:var(--teal);color:#fff}
+.pdf-pages{overflow-x:auto;padding:8px 0 24px}
+.pdf-page{position:relative;margin:0 auto 14px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);scroll-margin-top:calc(var(--tools-h,60px) + 12px)}
+.pdf-page{overflow:hidden}
+.pdf-page canvas{display:block;width:100%;height:100%}
+.pdf-page-wait{display:block;padding:48px 16px;text-align:center;color:var(--muted);font-size:13px}
+.pdf-page-num{position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--muted);background:rgba(255,255,255,.88);padding:1px 7px;border-radius:6px}
+.document-reading td{white-space:pre-wrap}
+.included-docs{margin-top:18px}
+.included-docs summary{padding-top:0}
+
+@media(max-width:700px){
+  .install-button{min-height:36px;padding:6px 10px;font-size:12px}
+  .reader-main{padding-left:10px;padding-right:10px}
+  .reader-main>.text-button,.reader-main .page-heading,.reader-main>.muted,.reader-main .reader-toolbar,.reader-main .pdf-matches,.reader-main>.notice{margin-left:6px;margin-right:6px}
+  .pdf-tools{gap:6px;padding:8px 6px}
+  .pdf-contents{flex-basis:100%}
+  .pdf-pager,.pdf-zoom{flex:1 1 auto;justify-content:space-between}
+  .pdf-page{margin-bottom:10px}
+  .offline-bar{font-size:13px}
+  .offline-bar .button{width:100%}
+}
+@media print{.pdf-tools,.pdf-matches,.offline-bar,.install-button,.included-docs{display:none}.pdf-page{box-shadow:none;border:0;break-after:page}}
