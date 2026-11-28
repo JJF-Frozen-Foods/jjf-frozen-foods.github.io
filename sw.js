@@ -2,12 +2,12 @@
 // Offline support for the shared JJF SOP library.
 // Pages and data: network first, saved copy when offline.
 // PDFs: saved copy first (each file URL carries its content version).
-const VERSION = 'c289c30623';
+const VERSION = 'cfc778db53';
 const SHELL = 'jjf-sop-shell-' + VERSION;
 const DOCS = 'jjf-sop-docs';
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const CDN = 'jjf-sop-cdn-' + PDFJS.split('/').filter(Boolean).pop();
-const SHELL_FILES = ["./", "index.html", "reader.html", "data/library.json?v=c289c30623", "manifest.webmanifest", "static/app.css?v=c289c30623", "static/documents.css?v=c289c30623", "static/site.css?v=c289c30623", "static/site.js?v=c289c30623", "static/icon-180.png", "static/icon-192.png", "static/icon-512.png", "static/icon-maskable-512.png", "static/logo.png"];
+const SHELL_FILES = ["./", "index.html", "reader.html", "data/library.json?v=cfc778db53", "manifest.webmanifest", "static/app.css?v=cfc778db53", "static/documents.css?v=cfc778db53", "static/site.css?v=cfc778db53", "static/site.js?v=cfc778db53", "static/icon-180.png", "static/icon-192.png", "static/icon-512.png", "static/icon-maskable-512.png", "static/logo.png"];
 const CDN_FILES = [PDFJS + 'pdf.min.js', PDFJS + 'pdf.worker.min.js'];
 
 self.addEventListener('install', event => {
@@ -56,6 +56,9 @@ async function fromCdn(request) {
 }
 
 async function fromFiles(request, url) {
+  // Part requests come from the PDF reader while a file streams in; a saved
+  // whole file must never answer them, so they always go to the network.
+  if (request.headers.has('range')) return fetch(request);
   const cache = await caches.open(DOCS);
   const saved = await cache.match(request.url);
   if (saved) return saved;

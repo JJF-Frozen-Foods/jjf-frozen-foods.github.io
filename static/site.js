@@ -273,25 +273,6 @@
     go(1);
   }
 
-  async function fetchWithProgress(url, total) {
-    const response = await fetch(url);
-    if (!response.ok) throw Error('The PDF could not be downloaded (' + response.status + ').');
-    if (!response.body?.getReader) return new Uint8Array(await response.arrayBuffer());
-    const reader = response.body.getReader(), chunks = [];
-    let received = 0;
-    for (;;) {
-      const {done, value} = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      received += value.length;
-      if (total) message(`Loading PDF… ${Math.min(99, Math.round(received / total * 100))}%`);
-    }
-    const data = new Uint8Array(received);
-    let offset = 0;
-    for (const chunk of chunks) { data.set(chunk, offset); offset += chunk.length; }
-    return data;
-  }
-
   async function renderPdf(d, file, terms, query) {
     $('eyebrow').textContent = d.combined ? 'COMBINED PDF' : 'PDF READER';
     const url = fileUrl(file);
@@ -302,19 +283,36 @@
     if (!window.pdfjsLib) { fallback('The PDF reader could not load. Open the PDF in the browser instead, or download it.'); return; }
     pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
     message('Loading PDF…');
-    let pdf;
+    let pdf, saved = null, opened = false;
+    const cache = canCache ? await caches.open(DOCS).catch(() => null) : null;
+    const readyNote = () => pdf.numPages + (pdf.numPages === 1 ? ' page.' : ' pages.') + ' Use + and − to zoom, or download the original to print.';
     try {
-      const data = await fetchWithProgress(url, file.bytes);
-      message('Opening PDF…');
-      pdf = await pdfjsLib.getDocument({data, isEvalSupported: false}).promise;
+      saved = cache && await cache.match(url);
+      let task;
+      if (saved) task = pdfjsLib.getDocument({data: new Uint8Array(await saved.arrayBuffer()), isEvalSupported: false});
+      else {
+        // Stream the file so the first pages show before the whole PDF has arrived.
+        task = pdfjsLib.getDocument({url: new URL(url, location.href).href, rangeChunkSize: 262144, isEvalSupported: false});
+        task.onProgress = ({loaded, total}) => {
+          total = total || file.bytes;
+          if (!total) return;
+          const percent = Math.min(100, Math.round(loaded / total * 100));
+          if (!opened) message(`Loading PDF… ${percent}%`);
+          else $('reader-note').textContent = percent < 100 ? `${pdf.numPages} pages · ${percent}% downloaded. Pages appear as they arrive.` : readyNote();
+        };
+      }
+      pdf = await task.promise;
+      opened = true;
     } catch (error) {
       fallback(navigator.onLine ? 'This PDF could not be opened here. Open it in the browser instead, or download it.' : 'You are offline and this PDF is not saved on this device yet. Open it once while connected, or use Save all for offline on the library page.');
       return;
     }
+    // Once every part has arrived, keep a copy for reading without internet.
+    if (!saved && cache) pdf.getData().then(data => cache.put(url, new Response(data, {headers: {'Content-Type': 'application/pdf'}}))).catch(() => {});
 
     const container = $('pdf-pages'), pages = [];
+    const first = await pdf.getPage(1), size1 = first.getViewport({scale: 1});
     for (let n = 1; n <= pdf.numPages; n++) {
-      const page = await pdf.getPage(n), viewport = page.getViewport({scale: 1});
       const el = document.createElement('div');
       el.className = 'pdf-page';
       el.dataset.n = n;
@@ -322,10 +320,11 @@
       el.setAttribute('role', 'img');
       el.setAttribute('aria-label', `Page ${n} of ${pdf.numPages}`);
       container.append(el);
-      pages.push({n, page, w: viewport.width, h: viewport.height, el, canvas: null, width: 0, task: null});
+      // Other pages start at page 1's size and are corrected when they load.
+      pages.push({n, page: n === 1 ? first : null, w: size1.width, h: size1.height, el, canvas: null, width: 0, task: null});
     }
     message('');
-    $('reader-note').textContent = pdf.numPages + (pdf.numPages === 1 ? ' page.' : ' pages.') + ' Use + and − to zoom, or download the original to print.';
+    $('reader-note').textContent = readyNote();
     $('reader-note').hidden = false;
     const tools = $('pdf-tools');
     tools.append($('matches'));
@@ -350,7 +349,21 @@
       if (p.canvas) { p.canvas.width = 0; p.canvas.height = 0; p.canvas.remove(); }
       p.canvas = null; p.width = 0;
     }
+    function size(p) {
+      const W = cssWidth();
+      p.el.style.width = W + 'px';
+      p.el.style.height = Math.round(W * p.h / p.w) + 'px';
+    }
+    async function ensurePage(p) {
+      if (!p.page) {
+        p.page = await pdf.getPage(p.n);
+        const v = p.page.getViewport({scale: 1});
+        if (Math.abs(v.width - p.w) > 0.5 || Math.abs(v.height - p.h) > 0.5) { p.w = v.width; p.h = v.height; size(p); }
+      }
+      return p.page;
+    }
     async function draw(p) {
+      await ensurePage(p);
       const W = cssWidth(), H = Math.round(W * p.h / p.w);
       let ratio = Math.min(window.devicePixelRatio || 1, 2);
       if (W * H * ratio * ratio > 6e6) ratio = Math.sqrt(6e6 / (W * H));
@@ -394,8 +407,7 @@
     }
     const schedule = () => { if (!state.scheduled) { state.scheduled = true; requestAnimationFrame(update); } };
     function layout() {
-      const W = cssWidth();
-      for (const p of pages) { p.el.style.width = W + 'px'; p.el.style.height = Math.round(W * p.h / p.w) + 'px'; }
+      for (const p of pages) size(p);
       $('zoom-fit').textContent = Math.round(zooms[state.zoom] * 100) + '%';
       $('zoom-out').disabled = state.zoom === 0;
       $('zoom-in').disabled = state.zoom === zooms.length - 1;
@@ -416,6 +428,13 @@
     }
 
     layout();
+    (async () => { for (const p of pages) await ensurePage(p).catch(() => {}); schedule(); })();
+    // Once the reader moves around, a search result no longer jumps the page.
+    let moved = false;
+    const markMoved = () => { moved = true; };
+    for (const type of ['wheel', 'touchmove', 'keydown']) addEventListener(type, markMoved, {once: true, passive: true});
+    $('pdf-tools').addEventListener('click', markMoved);
+    $('pdf-tools').addEventListener('change', markMoved);
     addEventListener('scroll', schedule, {passive: true});
     let lastWidth = container.clientWidth;
     addEventListener('resize', () => { if (container.clientWidth !== lastWidth) { lastWidth = container.clientWidth; zoomTo(state.zoom); } else schedule(); });
@@ -450,9 +469,11 @@
 
     // Coming from a search: list the pages that contain the words.
     if (terms.length) {
+      matchBar(`Finding “${esc(query)}” in this PDF…`, [], () => {});
       const all = [], some = [];
       for (const p of pages) {
-        const content = await p.page.getTextContent().catch(() => ({items: []}));
+        const page = await ensurePage(p).catch(() => null);
+        const content = page ? await page.getTextContent().catch(() => ({items: []})) : {items: []};
         const spaced = fold(content.items.map(item => item.str).join(' ')), joined = spaced.replace(/\s+/g, '');
         const has = t => spaced.includes(t) || joined.includes(t.replace(/\s+/g, ''));
         if (terms.every(has)) all.push(p.n); else if (terms.some(has)) some.push(p.n);
@@ -464,7 +485,7 @@
         matchBar(`“${esc(query)}” is on page${hits.length > 1 ? 's' : ''}:`, shown.map(n => ({label: String(n), aria: 'Go to page ' + n, n})), item => goTo(item.n));
         if (hits.length > shown.length) $('matches').insertAdjacentHTML('beforeend', '<span>…</span>');
         $('matches').querySelector('button').classList.add('current');
-        goTo(hits[0]);
+        if (!moved) goTo(hits[0]);
       }
     }
   }
