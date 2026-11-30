@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JJF NMIS Exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for one compliance officer, plain and exact
+   IDEA a cold-room box label and an inspector's rubber stamp: each question is a label, each answer gets stamped
+   PICTURE the live question card itself, large under a modest title; the result is a stamped certificate
+   COLOUR white ground, cold-room blue field across the top, stamp green for correct, reject red for wrong
+   TYPE Barlow Condensed (box-label lettering) + Inter
+   LAYOUT laptop: card left, progress panel right; phone: title, card, then panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1318);--ink:light-dark(#0f171d,#e8f0f4);--muted:light-dark(#566470,#9db0bd);--field:light-dark(#0d5c8a,#0b3e5d);--frost:light-dark(#eaf4fa,#122431);--line:light-dark(#cbdbe5,#26394a);--card:light-dark(#ffffff,#101d26);--ok:light-dark(#1b8446,#46d283);--okbg:light-dark(#e3f5ea,#123222);--bad:light-dark(#c42f28,#ff6d61);--badbg:light-dark(#fbe7e5,#3a1917);--flag:light-dark(#a45f00,#ffb347)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--field);outline-offset:2px}
+.top{background:var(--field);color:#fff;padding:22px max(4vw,16px) 0}
+.top-in{max-width:1180px;margin:0 auto}
+.brand{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px}
+h1{font:700 clamp(32px,5vw,46px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.sub{margin:6px 0 0;color:#d4e7f3;font-size:15px}
+.tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+.tab{background:transparent;border:0;color:#e3f0f8;padding:12px 18px;min-height:46px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:rgba(255,255,255,.22);font-size:13px;text-align:center}
+.tab[aria-selected=true] .n{background:var(--frost)}
+.wrap{max-width:1180px;margin:0 auto;padding:22px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:20px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{opacity:.7;margin-left:4px}
+.card{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.strip{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 18px;border-bottom:2px solid var(--ink);font:600 18px/1.2 "Barlow Condensed",sans-serif}
+.strip span:last-child{color:var(--muted)}
+.body{padding:22px 22px 24px}
+.qtext{font-size:clamp(19px,2.3vw,23px);line-height:1.35;font-weight:600;margin:0 0 6px;max-width:44ch;padding-right:96px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;text-align:left;width:100%;min-height:54px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.opt:hover{border-color:var(--field)}
+.opt b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);font-size:14px}
+.opt.sel{border-color:var(--field);background:var(--frost)}
+.opt.sel b{background:var(--field);border-color:var(--field);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok b{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad b{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.stamp{position:absolute;top:58px;right:16px;font:700 22px/1 "Barlow Condensed",sans-serif;padding:6px 12px;border:3px solid currentColor;border-radius:6px;transform:rotate(-9deg);animation:stamp .28s ease-out}
+.stamp.ok{color:var(--ok)}
+.stamp.bad{color:var(--bad)}
+@keyframes stamp{from{transform:rotate(-9deg) scale(1.8);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.stamp{animation:none}}
+.why{margin-top:16px;background:var(--frost);border-radius:10px;padding:14px 16px}
+.why p{margin:0}
+.why .ref{margin-top:6px;color:var(--muted);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:10px 18px;min-height:46px;font-weight:600}
+.btn.main{background:var(--field);border-color:var(--field);color:#fff}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+.btn[disabled]{opacity:.45;cursor:default}
+.grow{flex:1}
+.panel{display:grid;gap:16px}
+.box{border:1.5px solid var(--line);border-radius:10px;padding:16px;background:var(--card)}
+.box h2{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.big{font:700 clamp(40px,6vw,54px)/1 "Barlow Condensed",sans-serif}
+.muted{color:var(--muted);font-size:14px}
+.prog{height:8px;border-radius:4px;background:var(--frost);overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--field)}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.bar .t{grid-column:1/-1;height:7px;border-radius:4px;background:var(--frost);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--ok)}
+.bar .t i.lo{background:var(--bad)}
+.bar span:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.nav button{min-height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;font-weight:600}
+.nav .a{background:var(--frost);border-color:var(--field)}
+.nav .f{border-color:var(--flag);color:var(--flag)}
+.nav .c{outline:2px solid var(--ink)}
+.timer{font:700 40px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.field-l{font-weight:600;margin:0}
+.cert{text-align:left}
+.cert .stamp{top:74px;right:24px;font-size:34px;padding:8px 16px}
+.score{font:700 clamp(64px,11vw,104px)/1 "Barlow Condensed",sans-serif;margin:6px 0}
+.rev{margin-top:22px;display:grid;gap:14px}
+.ri{border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--card)}
+.ri.w{border-color:var(--bad)}
+.ri p{margin:4px 0}
+.ri .q{font-weight:600}
+.ans-ok{color:var(--ok)}
+.ans-bad{color:var(--bad)}
+.hist{display:grid;gap:6px;font-size:14px}
+.hist div{display:flex;justify-content:space-between;gap:10px}
+.hist span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.empty{padding:30px 22px}
+.empty h2{font:700 30px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px}
+.foot{grid-column:1/-1;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chip{flex:none}.body{padding:18px 16px 20px}.qtext{padding-right:0}.stamp{position:static;display:inline-block;margin:0 0 12px}.cert .stamp{position:static}.strip{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand">
+    <div>
+      <h1>JJF Receiving &amp; NMIS Exam</h1>
+      <p class="sub" id="sub">Questions built from the JJF Compliance SOP, the Receiving Procedure and NMIS rules (Nov 2026).</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</div></header>
+<main class="wrap" id="app"></main>
+<script>
+const TOPICS = {
+  nmis: "NMIS certificates",
+  role: "Compliance role & routines",
+  rc1: "Receiving steps 1–3",
+  rc2: "Receiving steps 4–7",
+  temp: "Temperature & cold chain",
+  lic: "License, visits & upkeep",
+  out: "Outbound",
+  wt: "Weight accuracy",
+  fda: "Processed products (FDA)",
+  exp: "Labels & expiry"
+};
+
+// a: index of the correct option, or an array for "select all that apply". tf: keep True/False order.
+const QUESTIONS = [
+  // ---------- NMIS certificates
+  { id: "n01", t: "nmis", ch: 20, q: "Imported meat is leaving a cold storage for a customer. Which certificate must go with it?", o: ["COMI (Certificate of Meat Inspection)", "MIC (Meat Inspection Certificate)", "CPR (Certificate of Product Registration)", "COA (Certificate of Acceptance)"], a: 0, x: "Imported meat can't move to another licensed cold storage or to its final destination without a COMI signed by NMIS personnel." },
+  { id: "n02", t: "nmis", ch: 3, q: "Locally produced meat from an NMIS-licensed plant arrives with which certificate?", o: ["MIC", "COMI", "eVQMILC", "Shipping Permit"], a: 0, x: "The MIC is issued by the official inspector at an NMIS-licensed meat establishment. The COMI is for imported meat." },
+  { id: "n03", t: "nmis", ch: 20, q: "What is imported meat without a COMI treated as?", o: ["Hot meat, subject to NMIS enforcement", "Low-risk meat that can be sold locally", "Processed meat under FDA", "Meat that needs only a delivery receipt"], a: 0, x: "NMIS treats imported meat with no accompanying COMI as hot meat." },
+  { id: "n04", t: "nmis", ch: 20, q: "NMIS warns the public against COMIs that…", o: ["carry an electronic signature", "are printed on two pages", "list more than one product", "were issued on a weekend"], a: 0, x: "NMIS has warned against buying imported meat whose COMI bears an electronic signature, because of fake and tampered COMIs." },
+  { id: "n05", t: "nmis", ch: 3, q: "Who issues the COMI for imported meat?", o: ["The NMIS meat inspection officer at the cold storage, after re-inspecting the meat as it's withdrawn", "The importer's own quality team", "The trucking company at loading", "The Bureau of Customs at the port"], a: 0, x: "The NMIS inspection officer re-inspects the meat when it's taken out of the cold storage, then issues the COMI." },
+  { id: "n06", t: "nmis", ch: 20, q: "How much does NMIS charge to issue a COMI?", o: ["Nothing; there's no fee", "₱500 per COMI", "₱4,000 per COMI", "1% of the shipment's value"], a: 0, x: "Per the NMIS Citizen's Charter, the COMI is issued after re-inspection with no fee." },
+  { id: "n07", t: "nmis", ch: 3, q: "The COMI for imported meat is requested using which document?", o: ["The meat's eVQMILC", "The delivery receipt", "JJF's business permit", "The pallet tag"], a: 0, x: "The COMI is requested using the electronic VQMILC issued when the imported shipment passed inspection." },
+  { id: "n08", t: "nmis", ch: 3, q: "What does eVQMILC stand for?", o: ["electronic Veterinary Quarantine and Meat Inspection and Laboratory Certificate", "electronic Verified Quality Meat Import License Certificate", "electronic Valid Quarantine Meat Inventory and Load Count", "electronic Veterinary Quality Meat Importer License Code"], a: 0, x: "It's the electronic Veterinary Quarantine and Meat Inspection and Laboratory Certificate that licensed cold storages are covered by." },
+  { id: "n09", t: "nmis", ch: 1, q: "At which points does NMIS touch JJF's operation? Select all that apply.", o: ["Door in: approval before each delivery is received", "Inside: the cold storage license, scheduled visits and records", "Door out: imported meat leaves with an NMIS-signed COMI", "Setting JJF's selling prices"], a: [0, 1, 2], x: "NMIS is involved at the door in, inside and at the door out. Pricing isn't an NMIS matter." },
+  { id: "n10", t: "nmis", ch: 20, q: "Imported meat is being transferred from JJF to another licensed cold storage such as 3MD. What does NMIS require?", o: ["Approval of the transfer request, with a COMI addressed to the new cold storage", "Nothing, if both are licensed", "Only a new delivery receipt", "An FDA Certificate of Product Registration"], a: 0, x: "NMIS has a separate service to approve transfers of imported meat to another licensed cold storage, and JJF's procedure calls for a re-COMI addressed to 3MD." },
+  { id: "n11", t: "nmis", ch: 20, q: "For a shipping permit, the COMI or MIC must be within how many days of its issue date?", o: ["7 days", "30 days", "90 days", "1 year"], a: 0, x: "BAI's shipping permit rules check that the COMI/MIC is still within its 7-day validity." },
+  { id: "n12", t: "nmis", ch: 5, q: "Under BAI's shipping permit rules, one COMI or MIC goes with…", o: ["one destination and one shipping permit application", "up to three destinations", "any number of trucks on the same day", "one month of deliveries"], a: 0, x: "One COMI/MIC, one destination, one shipping permit. That's why it's worth checking the COMI/MIC names JJF as the destination." },
+
+  // ---------- Compliance role & routines
+  { id: "c01", t: "role", ch: 2, q: "According to JJF's Compliance Department SOP, Compliance's internal audits cover…", o: ["receiving, storage and dispatch, both routine and unannounced", "only receiving, always announced in advance", "only accounting records", "only the NMIS license renewal"], a: 0, x: "The SOP has Compliance run routine and unannounced internal audits of receiving, storage and dispatch." },
+  { id: "c02", t: "role", ch: 2, q: "Which are part of the Compliance Department's job under the SOP? Select all that apply.", o: ["GMP and SSOP oversight", "Main contact for NMIS and LGU inspectors", "CAPA handling and traceability records", "Driving the delivery trucks"], a: [0, 1, 2], x: "GMP/SSOP oversight, government liaison and CAPA/traceability are all Compliance duties. Trucks belong to Logistics." },
+  { id: "c03", t: "role", ch: 2, q: "During official NMIS inspections and audits, who is JJF's primary point of contact?", o: ["The Compliance Department", "The guard on duty", "The trucker's representative", "Accounting"], a: 0, x: "The SOP names Compliance as the primary contact for NMIS inspectors and the LGU meat inspection officer." },
+  { id: "c04", t: "role", ch: 2, q: "Under the SOP, which supplier check does Compliance do?", o: ["Confirm suppliers hold valid NMIS or LGU accreditation", "Negotiate supplier prices", "Approve supplier payment terms", "Choose which trucking company to use"], a: 0, x: "Supplier compliance verification means confirming NMIS or LGU accreditation and that deliveries carry the required certificates." },
+  { id: "c05", t: "role", ch: 22, q: "When does Compliance request the COMIs and MICs for the week's operations?", o: ["Every Monday", "Every Thursday", "Every Saturday", "Only when a truck arrives"], a: 0, x: "Monday is for requesting all COMI/MIC needed for the week." },
+  { id: "c06", t: "role", ch: 22, q: "What happens every Thursday?", o: ["Inbound and outbound deliveries are reconciled and reported to the meat inspectors at the NMIS office", "The LTO is renewed", "Water samples are sent to the lab", "The footbath is replaced"], a: 0, x: "Thursday is the inbound/outbound reconciliation, compiled and reported to the NMIS meat inspectors." },
+  { id: "c07", t: "role", ch: 22, q: "What is done on the weekend (Saturday/Sunday)?", o: ["A stock count and system audit, then the weekly inventory and withdrawals reports", "The COMI/MIC requests for next week", "The annual water test", "The LTO renewal filing"], a: 0, x: "Weekends cover the physical count and system audit, plus the weekly inventory and withdrawals reports." },
+  { id: "c08", t: "role", ch: 16, q: "Where are the MAIR reports kept?", o: ["Uploaded to the designated shared Google Drive folders", "Only on paper in the guard house", "Emailed to the trucking companies", "Posted on the panel board"], a: 0, x: "The SOP has Compliance upload, organize and archive MAIR reports and forms in the shared Google Drive." },
+  { id: "c09", t: "role", ch: 16, q: "How are the day's COMIs and MICs filed?", o: ["Sorted and verified by batch and supplier", "By the truck driver's name", "By selling price", "They're not kept after receiving"], a: 0, x: "Daily sorting of COMI and MIC is done by batch and supplier." },
+  { id: "c10", t: "role", ch: 16, q: "Which areas are on the SOP's daily facility and hygiene checklist? Select all that apply.", o: ["Footbath dip", "Handwashing area", "Cutting area", "Accounting office files"], a: [0, 1, 2], x: "The daily list covers grounds and pathways, the comfort room, the cutting area, the footbath, the handwashing area and the cold storage." },
+  { id: "c11", t: "role", ch: 16, q: "What is checked at the footbath dip?", o: ["The chlorine or disinfectant level, topped up as needed", "Its temperature", "Its weight", "The number of people who used it"], a: 0, x: "The footbath's chlorine/disinfectant level is checked and replenished to keep biosecurity." },
+  { id: "c12", t: "role", ch: 16, q: "MTV monitoring is coordinated with which department?", o: ["Logistics", "Accounting", "Human Resources", "Sales"], a: 0, x: "The SOP has Compliance coordinate MTV (meat transport vehicle) monitoring closely with Logistics." },
+  { id: "c13", t: "role", ch: 16, q: "Why does NMIS also look at work done by the Warehouse, such as inbound handling?", o: ["NMIS licenses JJF as one establishment; its license covers all meat handling, whichever department does it", "The Warehouse reports directly to NMIS", "NMIS only checks the Warehouse, not Compliance", "It's a DOLE requirement"], a: 0, x: "Departments are an internal split. To NMIS, all meat handling at JJF is under one license." },
+
+  // ---------- Receiving steps 1–3
+  { id: "r01", t: "rc1", ch: 5, q: "How does Step 1 of receiving begin?", o: ["Checking with the guard whether there's a delivery to receive", "Opening the truck doors", "Printing pallet tags", "Sending photos to NMIS"], a: 0, x: "Step 1 starts at the guard, then the documents are checked." },
+  { id: "r02", t: "rc1", ch: 5, q: "A delivery comes from within Pangasinan. Which documents are checked?", o: ["COMI or MIC, and the delivery receipt", "COMI, COA, Shipping Permit and DR", "Only the delivery receipt", "FDA CPR and business permit"], a: 0, x: "Within Pangasinan: COMI or MIC plus the DR." },
+  { id: "r03", t: "rc1", ch: 5, q: "A delivery comes from outside Pangasinan. Which documents are checked? Select all that apply.", o: ["COMI or MIC", "Certificate of Acceptance (stamped)", "Shipping Permit (stamped)", "FDA Certificate of Product Registration"], a: [0, 1, 2], x: "Outside Pangasinan: COMI or MIC, a stamped COA, a stamped Shipping Permit, and the DR. A CPR is for processed products." },
+  { id: "r04", t: "rc1", ch: 5, q: "The COA or Shipping Permit isn't stamped. What happens?", o: ["They have it stamped first", "Receive it anyway and note it", "Reject the delivery permanently", "Stamp it with JJF's own stamp"], a: 0, x: "If either isn't stamped, they have it stamped first." },
+  { id: "r05", t: "rc1", ch: 5, q: "What does COA stand for in JJF's receiving documents?", o: ["Certificate of Acceptance", "Certificate of Analysis", "Cold storage Operating Approval", "Certificate of Origin and Arrival"], a: 0, x: "COA here is the Certificate of Acceptance, one of the documents checked at Pangasinan's checkpoints." },
+  { id: "r06", t: "rc1", ch: 5, q: "Under the Compliance SOP, the quarantine payment applies to deliveries by…", o: ["ArnCab, Agullana and VTM Trucking", "Every truck from inside Pangasinan", "Only JJF's own trucks", "Only processed-product suppliers"], a: 0, x: "The SOP lists ArnCab, Agullana and VTM Trucking for the quarantine payment." },
+  { id: "r07", t: "rc1", ch: 5, q: "Where are the quarantine payment and the trucking payment referred?", o: ["Accounting", "The NMIS office", "The guard", "Logistics"], a: 0, x: "Both payments are referred to Accounting." },
+  { id: "r08", t: "rc1", ch: 5, q: "The trucking payment goes to Accounting together with…", o: ["the tabulation, at the end of receiving", "the COMI request letter", "the weekly inventory report", "the water test results"], a: 0, x: "Per the SOP, the trucking payment goes with the tabulation at the end of receiving." },
+  { id: "r09", t: "rc1", ch: 6, q: "In Step 2, which photos are sent to the JJF CSW NMIS Messenger group? Select all that apply.", o: ["COMI or MIC", "COA and Shipping Permit", "JJF's request letter", "The pallet tags"], a: [0, 1, 2], x: "Photos of the COMI/MIC, COA, Shipping Permit and request letter are sent. Pallet tags come later." },
+  { id: "r10", t: "rc1", ch: 6, q: "When can physical receiving start?", o: ["Only after the MIO or NMIS doctor approves", "As soon as the guard lets the truck in", "After the pallet tags are printed", "After the trucking payment is made"], a: 0, x: "Nothing is received until the meat inspection officer or the NMIS doctor approves." },
+  { id: "r11", t: "rc1", ch: 6, q: "Who prepares the request letter sent to NMIS?", o: ["JJF, encoding it from the incoming delivery's details", "The trucker", "The NMIS doctor", "The supplier abroad"], a: 0, x: "JJF encodes the request from the incoming delivery details." },
+  { id: "r12", t: "rc1", ch: 7, q: "Which storage areas are planned for placement?", o: ["R1, R2, R3 and the Ante Room", "Only the Ante Room", "The loading dock", "Any free space, decided after unloading"], a: 0, x: "Placement is planned across R1, R2, R3 and the Ante Room." },
+  { id: "r13", t: "rc1", ch: 7, q: "Who is placement agreed with?", o: ["The forklift operator (FO), and the WS", "The trucker", "The NMIS doctor", "Accounting"], a: 0, x: "The SOP names the forklift operator; the older notes say FO/WS." },
+  { id: "r14", t: "rc1", ch: 7, q: "JJF's storage is full. Where can the delivery go?", o: ["3MD, after checking space with JJF's lead representative there", "It waits in the truck overnight", "It's split across customers' freezers", "It's sent back to the importer"], a: 0, x: "The contingency is 3MD, after checking space with JJF's lead rep and consulting the IC on moving stock." },
+  { id: "r15", t: "rc1", ch: 7, q: "If the delivery is moved to 3MD, what happens to the COMI?", o: ["A re-COMI is issued, addressed to 3MD", "Nothing; the old COMI still works", "The COMI is torn up", "3MD issues its own COMI"], a: 0, x: "Because the meat changes cold storage, a re-COMI addressed to 3MD is needed." },
+  { id: "r16", t: "rc1", ch: 7, q: "Who must be informed when a delivery is moved to 3MD?", o: ["The founder", "The trucker's representative", "The FDA", "The DENR"], a: 0, x: "The procedure says to inform the founder of the transfer to 3MD." },
+
+  // ---------- Receiving steps 4–7
+  { id: "s01", t: "rc2", ch: 8, q: "In Step 4, when is an item set up in IM?", o: ["When it's a new item", "For every delivery", "Only once a year", "Only for catch-weight items"], a: 0, x: "Item setup in IM is done if the item is new." },
+  { id: "s02", t: "rc2", ch: 8, q: "Which details are entered in IM for a new item? Select all that apply.", o: ["Unit of measure, category and subcategory", "FME, importer and supplier", "The truck's plate number", "The driver's name"], a: [0, 1], x: "IM item setup covers UM, category, subcategory, FME, importer and supplier." },
+  { id: "s03", t: "rc2", ch: 8, q: "What is the FME?", o: ["The foreign meat establishment the meat came from", "The forklift maintenance entry", "The final meat estimate", "The freezer monitoring equipment"], a: 0, x: "FME means foreign meat establishment, the plant abroad." },
+  { id: "s04", t: "rc2", ch: 8, q: "In the Inbound Data Form, what time is entered?", o: ["The exact start time of receiving, and later the end time", "Only the time the truck left", "The time the COMI was issued", "No times are recorded"], a: 0, x: "Enter the exact start time, then the end time." },
+  { id: "s05", t: "rc2", ch: 8, q: "Which documents are attached in the Inbound Data Form?", o: ["COMI/MIC and the delivery receipt", "Business permit and sanitary permit", "Water test results", "The trucker's license"], a: 0, x: "Attach the COMI or MIC and the DR." },
+  { id: "s06", t: "rc2", ch: 8, q: "Why are the inbound pallets advanced in the system?", o: ["So the pallet tags can be printed", "To close the receiving", "To request the COMI", "To pay the trucker"], a: 0, x: "Advancing the inbound pallets prepares pallet tag printing." },
+  { id: "s07", t: "rc2", ch: 9, q: "Which GPS-camera photos are taken at actual receiving under the SOP? Select all that apply.", o: ["Front of the truck", "The truck lock", "The MTV number", "The driver's license"], a: [0, 1, 2], x: "The SOP list: truck front, lock, MTV no., temperature inside, item sticker and a sample of 5 items." },
+  { id: "s08", t: "rc2", ch: 9, q: "How many sample items does the Compliance SOP say to photograph?", o: ["5", "1", "10", "Every box"], a: 0, x: "The SOP (Nov 26, 2026) says 5. The older Tagalog notes say 3, so the two should be aligned." },
+  { id: "s09", t: "rc2", ch: 9, q: "What is the MTV number photographed at receiving?", o: ["The truck's meat transport vehicle registration", "The meat type and variety code", "The monthly temperature value", "The manifest tracking voucher"], a: 0, x: "MTV means meat transport vehicle; NMIS registers vehicles that carry meat." },
+  { id: "s10", t: "rc2", ch: 9, q: "Which sample boxes are mostly checked?", o: ["The ones nearest the rear door", "The ones at the very front of the truck", "Only the top layer", "Boxes chosen by the trucker"], a: 0, x: "3–5 sample boxes are checked, mostly those nearest the rear door." },
+  { id: "s11", t: "rc2", ch: 9, q: "Which two checks can stop a delivery at actual receiving?", o: ["The temperature and the condition of the sample boxes", "The trucker's payment and the weather", "The pallet tags and the IM setup", "The selling price and the brand"], a: 0, x: "A reading above 0°C or damaged samples stops the delivery." },
+  { id: "s12", t: "rc2", ch: 11, q: "The sample boxes are damaged. What happens?", o: ["The delivery can't push through; the boxes are sorted with the NMIS doctors, who decide what's thrown away", "The damaged boxes are received and sold first", "The trucker repacks them on the spot", "Only the damaged boxes are weighed"], a: 0, x: "Damaged samples stop the delivery and the boxes go through sorting with the NMIS doctors." },
+  { id: "s13", t: "rc2", ch: 12, q: "For standard-weight items, what does the checker record per pallet?", o: ["How many items are on each pallet", "The net weight of every box", "The temperature of every box", "Nothing; the DR is enough"], a: 0, x: "Standard items are counted per pallet." },
+  { id: "s14", t: "rc2", ch: 12, q: "For catch-weight (CW) items, what is recorded?", o: ["The net weight of every item on each pallet", "Only the pallet count", "The average box weight", "The gross weight of the pallet"], a: 0, x: "Catch weight: every item's net weight, per pallet." },
+  { id: "s15", t: "rc2", ch: 12, q: "When are boxes weighed at receiving?", o: ["Only when the delivery has no weight record at all", "Always, every box", "Only on Mondays", "Only for standard-weight boxes"], a: 0, x: "Weights come from the labels and documents; weighing is only done when there's no weight record." },
+  { id: "s16", t: "rc2", ch: 12, q: "When is the pallet tag attached?", o: ["Right after the pallet is loaded", "Before the truck arrives", "At the weekly inventory", "When the meat is dispatched"], a: 0, x: "Once items are placed on a pallet, its pallet tag goes on." },
+  { id: "s17", t: "rc2", ch: 12, q: "A typical delivery carries…", o: ["one product, with the cut in the product name, mixing standard and catch-weight boxes", "many cuts, each stored separately", "only catch-weight boxes", "only processed products"], a: 0, x: "Usually one product per truck; the cut is in the product name; standard and catch-weight boxes can come together." },
+  { id: "s18", t: "rc2", ch: 13, q: "Which fields are in JJF's receiving record? Select all that apply.", o: ["Type of meat, brand and country of origin", "eVQMILC no., COMI no. and DR no.", "Production and expiry dates, and trucking company", "The selling price per kilo"], a: [0, 1, 2], x: "Those three groups, plus the standard and catch weights on every box." },
+  { id: "s19", t: "rc2", ch: 13, q: "How should box weights be captured during receiving?", o: ["In the system app on a phone at the pallet; paper only as a last resort", "On paper first, then typed in the next day", "From memory after unloading", "By the trucker"], a: 0, x: "The phone app at the pallet is the standard; paper is the worst case." },
+  { id: "s20", t: "rc2", ch: 14, q: "Under the SOP, who holds the discrepancy meeting after receiving?", o: ["Compliance or Audit", "The trucker", "The NMIS doctor", "The guard"], a: 0, x: "Compliance or Audit review the receiving figures for discrepancies." },
+  { id: "s21", t: "rc2", ch: 14, q: "There are no discrepancies. What are the closing steps?", o: ["Mark Receiving Done, print the tabulation, get the signatures", "Request the COMI, then unload", "Send photos to NMIS, then weigh", "Pay the trucker, then count"], a: 0, x: "Receiving Done, tabulation, signatures." },
+  { id: "s22", t: "rc2", ch: 14, q: "Under the Compliance SOP, who signs the tabulation?", o: ["Compliance and the trucker's representative", "Only the guard", "The NMIS doctor and the founder", "Accounting and Logistics"], a: 0, x: "The SOP: Compliance and the trucker rep. The older notes said Checker/WS/CO plus the trucker rep." },
+  { id: "s23", t: "rc2", ch: 14, q: "What in Step 7 is still unconfirmed?", o: ["What happens when there is a discrepancy", "Who signs when there's no discrepancy", "Whether the tabulation is printed", "Whether receiving is marked done"], a: 0, x: "Neither the procedure nor the SOP says what the next step is when a discrepancy is found." },
+
+  // ---------- Temperature & cold chain
+  { id: "t01", t: "temp", ch: 10, q: "Where is the delivery truck's temperature taken?", o: ["At the rear, with the temperature gun, as the doors open", "At the cab's dashboard display", "Inside a box after unloading", "It isn't checked"], a: 0, x: "The gun is aimed at the boxes at the truck's rear." },
+  { id: "t02", t: "temp", ch: 10, q: "At what reading is a delivery rejected?", o: ["Higher than 0°C", "Higher than −18°C", "Higher than −25°C", "Higher than 10°C"], a: 0, x: "JJF rejects a delivery when the rear reading is above 0°C." },
+  { id: "t03", t: "temp", ch: 10, q: "True or false: a truck must read −18°C at the rear or it's rejected.", o: ["True", "False"], tf: true, a: 1, x: "False. The rear reading is rarely −18°C; JJF's reject rule is above 0°C." },
+  { id: "t04", t: "temp", ch: 10, q: "About how long is the gun fired for each reading?", o: ["About 5 seconds", "Half a second", "One minute", "Five minutes"], a: 0, x: "The gun is fired for about 5 seconds per reading." },
+  { id: "t05", t: "temp", ch: 10, q: "Several boxes are shot (top, middle, bottom). Which reading is written down?", o: ["The highest (warmest) reading", "The lowest reading", "The first reading", "The average"], a: 0, x: "Record the worst case: the highest reading." },
+  { id: "t06", t: "temp", ch: 10, q: "A temperature (IR) gun reads…", o: ["only the surface, so close calls are confirmed with a probe", "the core of the meat", "the air inside the truck", "the truck's refrigeration setting"], a: 0, x: "IR guns read surface temperature; a probe confirms borderline cases." },
+  { id: "t07", t: "temp", ch: 10, q: "How often is it recommended to check the temperature gun in an ice bath?", o: ["Monthly", "Every 5 years", "Never", "Only when it breaks"], a: 0, x: "A monthly ice-bath check (should read about 0°C) is a recommended improvement." },
+  { id: "t08", t: "temp", ch: 15, q: "Where are the cold room temperatures displayed at JJF?", o: ["On a panel board near the warehouse entrance", "On the delivery receipt", "On the pallet tags", "In the guard house logbook"], a: 0, x: "A panel board near the entrance shows the room temperatures; readings are kept in an Excel list." },
+  { id: "t09", t: "temp", ch: 15, q: "Each temperature-list entry should include…", o: ["date, time, room, reading, and who recorded it", "only the reading", "the reading and the selling price", "only the date"], a: 0, x: "Each entry needs date, time, room, reading and initials, taken at fixed times daily." },
+  { id: "t10", t: "temp", ch: 15, q: "For the cold storage license, NMIS expects…", o: ["a data logger or temperature monitoring device", "a thermometer in the office only", "a weekly photo of the panel board", "nothing about temperature"], a: 0, x: "A data logger or temperature monitoring device is on NMIS's cold storage list." },
+  { id: "t11", t: "temp", ch: 15, q: "What is still to confirm about JJF's temperature list?", o: ["Whether it's filled in automatically or typed by hand", "Whether the cold rooms have temperatures", "Whether NMIS cares about temperature", "Whether the panel board exists"], a: 0, x: "The Excel list exists; whether it's automatic or manual is still open." },
+
+  // ---------- License, visits & upkeep
+  { id: "l01", t: "lic", ch: 17, q: "NMIS visits to JJF's cold storage are usually…", o: ["scheduled; the LTO audit date is confirmed with JJF in advance", "surprise raids", "only after complaints", "done by video call"], a: 0, x: "NMIS confirms the inspection schedule with the establishment and offers other dates if there's a conflict." },
+  { id: "l02", t: "lic", ch: 17, q: "During the LTO evaluation or audit, the cold storage must be…", o: ["operating normally", "closed and emptied", "freshly painted", "staffed only by Compliance"], a: 0, x: "The establishment must have ongoing operation during the on-site evaluation." },
+  { id: "l03", t: "lic", ch: 17, q: "After an audit finds problems, what does JJF send?", o: ["A CAPA report to the NMIS regional office (RTOC)", "A new business permit", "A payment to the inspector", "Nothing"], a: 0, x: "A corrective and preventive action report on the deviations goes to the RTOC." },
+  { id: "l04", t: "lic", ch: 17, q: "What does an imported shipment get if it passes the NMIS arrival inspection?", o: ["The VQMILC", "A CPR", "A shipping permit", "An MIC"], a: 0, x: "Passing the arrival inspection at the cold storage earns the VQMILC." },
+  { id: "l05", t: "lic", ch: 17, q: "How can you tell the LTO audit from an arrival or release inspection?", o: ["The audit checks the whole facility and records every 1–3 years; the others check specific meat lots", "The audit is always unannounced", "Arrival inspections happen yearly", "There's no difference"], a: 0, x: "Facility plus records every 1–3 years = license audit. Specific lots = arrival or release inspection." },
+  { id: "l06", t: "lic", ch: 18, q: "For LTO renewal, how often is the microbiological water test done?", o: ["Every 2 months", "Every 5 years", "Only once, at first licensing", "Weekly"], a: 0, x: "Microbiological every 2 months, physico-chemical yearly, plus an LGU potability certificate dated to match." },
+  { id: "l07", t: "lic", ch: 18, q: "Which DENR document is on NMIS's own LTO renewal checklist for cold storages?", o: ["Permit to Operate (air pollution source) or exemption", "Environmental Compliance Certificate only", "Hazardous waste ID", "None; DENR is separate"], a: 0, x: "The DENR-EMB Permit to Operate or exemption is a cold storage requirement, so DENR compliance and the NMIS license are linked." },
+  { id: "l08", t: "lic", ch: 18, q: "Which are cold storage requirements for LTO renewal? Select all that apply.", o: ["Valid sanitary permit", "Rated capacity", "List of clients and their products for the last 2 years", "FDA Certificate of Product Registration"], a: [0, 1, 2], x: "Sanitary permit, rated capacity, data logger and a 2-year client list. The CPR is an FDA product document." },
+  { id: "l09", t: "lic", ch: 18, q: "The GMP/GOP/SSOP manual submitted for renewal must be…", o: ["approved and signed by management", "written by NMIS", "in English only", "updated every month"], a: 0, x: "It needs management approval and signature." },
+  { id: "l10", t: "lic", ch: 18, q: "What must be true of JJF's business permit for the LTO?", o: ["Its declared activity matches what JJF actually does", "It must be issued by NMIS", "It must be less than a month old", "It isn't needed"], a: 0, x: "The declared business activity must match actual operations." },
+  { id: "l11", t: "lic", ch: 19, q: "How long does a renewed LTO last?", o: ["1 or 3 years", "6 months", "10 years", "For life"], a: 0, x: "Renewals are offered for 1 or 3 years." },
+  { id: "l12", t: "lic", ch: 19, q: "What happens if the LTO isn't renewed on time?", o: ["The establishment is automatically delisted", "Nothing until the next audit", "A small reminder letter only", "The license extends itself"], a: 0, x: "A late renewal means automatic delisting, so keep the expiry date on a calendar." },
+  { id: "l13", t: "lic", ch: 19, q: "LTO renewal costs fall in what range, depending on class and validity?", o: ["₱4,000 to ₱13,000", "₱500 to ₱1,000", "₱50,000 to ₱100,000", "Free"], a: 0, x: "From ₱4,000 (AA, 1 year) to ₱13,000 (AAA, 3 years)." },
+  { id: "l14", t: "lic", ch: 19, q: "Which cold storage classes appear in NMIS's LTO fee table?", o: ["AA and AAA", "A only", "B and C", "Gold and Silver"], a: 0, x: "The fee table lists CSW AA and AAA, which is why the SOP's mention of Class A is worth checking." },
+  { id: "l15", t: "lic", ch: 19, q: "Which facility does NMIS expect in each cold room?", o: ["A temperature recording device", "A separate toilet", "A CCTV monitor", "A weighing scale"], a: 0, x: "A temperature recording device per cold room, plus an ante room." },
+  { id: "l16", t: "lic", ch: 19, q: "How does JJF's SOP cover NMIS's weekly inventory reporting of frozen pork and chicken?", o: ["With the weekend inventory and withdrawals reports", "It doesn't", "With the Monday COMI requests", "With the daily footbath check"], a: 0, x: "NMIS collects weekly inventory of frozen pork and chicken; JJF's weekend reports cover it." },
+
+  // ---------- Outbound
+  { id: "o01", t: "out", ch: 20, q: "Who runs the outbound (door out) work at JJF?", o: ["Warehouse and Logistics", "Compliance", "Accounting", "NMIS"], a: 0, x: "Outbound is Warehouse and Logistics; Compliance checks the NMIS parts." },
+  { id: "o02", t: "out", ch: 21, q: "Which outbound checks can Compliance do without running outbound? Select all that apply.", o: ["Spot-check that the certificate matches the product, quantity and destination", "Check the truck is pre-cooled and the loading temperature is recorded", "Run a traceability test a few times a year", "Load the trucks"], a: [0, 1, 2], x: "Compliance oversees; Warehouse and Logistics load." },
+  { id: "o03", t: "out", ch: 21, q: "What is a traceability test?", o: ["Pick one COMI from receiving and trace where every box went", "Count the trucks in the yard", "Re-weigh every box in storage", "Call every customer"], a: 0, x: "One COMI, every box accounted for: one step back, one step forward." },
+  { id: "o04", t: "out", ch: 21, q: "What should a release log include?", o: ["Date, product, COMI/MIC no., quantity, weight, customer, truck plate and driver", "Only the customer's name", "Only the selling price", "Only the date"], a: 0, x: "Enough detail to trace every release back to its certificate." },
+  { id: "o05", t: "out", ch: 20, q: "Local meat leaves JJF with which certificate?", o: ["Its MIC", "A COMI", "An FDA CPR", "No certificate"], a: 0, x: "Local meat travels with its MIC; imported meat with a COMI." },
+  { id: "o06", t: "out", ch: 20, q: "How are the trucks used for meat covered at JJF?", o: ["MTV monitoring by Compliance with Logistics", "They aren't checked", "Only by the guard's logbook", "By FDA"], a: 0, x: "NMIS registers meat transport vehicles, and Compliance monitors MTVs with Logistics." },
+
+  // ---------- Weight accuracy
+  { id: "w01", t: "wt", ch: 23, q: "About how much moisture does frozen meat lose in storage and transport if it isn't wrapped in an impervious film?", o: ["About 0.5% per month", "About 10% per month", "Nothing at all", "About 5% per day"], a: 0, x: "Research puts it at about 0.5% a month; temperature swings make it worse." },
+  { id: "w02", t: "wt", ch: 23, q: "What does a standard-weight label show?", o: ["A nominal weight; the actual box can be a little different", "The exact weight to the gram", "The gross weight with the pallet", "The weight in pounds only"], a: 0, x: "Standard weight is nominal, one of the source-level causes of gaps." },
+  { id: "w03", t: "wt", ch: 24, q: "Which weight should be recorded for catch-weight boxes?", o: ["Net weight, excluding packaging and ice glaze", "Gross weight, including packaging", "Pallet weight", "Whichever is bigger"], a: 0, x: "Read the net, not the gross." },
+  { id: "w04", t: "wt", ch: 23, q: "Why is writing weights on paper and re-typing them risky?", o: ["It doubles the chance of error", "Paper is not allowed by NMIS", "It's slower but just as accurate", "The ink freezes"], a: 0, x: "Every re-typing step is another chance to swap digits or skip a box." },
+  { id: "w05", t: "wt", ch: 23, q: "A wrong unit of measure or standard weight in the IM item setup…", o: ["repeats the error on every delivery of that item", "affects only one pallet", "is fixed automatically", "doesn't affect weights"], a: 0, x: "A system-level setup error repeats itself every time." },
+  { id: "w06", t: "wt", ch: 23, q: "Imported box labels may show weight in…", o: ["pounds instead of kilograms, so read the unit", "grams only", "boxes per pallet", "liters"], a: 0, x: "Mixing lb and kg is a classic source of large gaps." },
+  { id: "w07", t: "wt", ch: 23, q: "Which can leave the books heavier than the actual stock? Select all that apply.", o: ["Damaged or rejected boxes not deducted", "Transfers to 3MD not recorded", "Moisture loss during storage", "Recording net weight correctly"], a: [0, 1, 2], x: "Unrecorded deductions and moisture loss both make stock lighter than the books." },
+  { id: "w08", t: "wt", ch: 24, q: "When weighing is needed, the scale should be…", o: ["sealed and licensed by the LGU treasurer", "borrowed from the trucker", "any bathroom scale", "calibrated only at purchase"], a: 0, x: "LGUs require weighing instruments to be sealed and licensed annually." },
+  { id: "w09", t: "wt", ch: 24, q: "Recorded box weights should be compared against…", o: ["the delivery receipt, per pallet and per delivery", "last year's inventory", "the selling price list", "nothing"], a: 0, x: "Totals vs DR is the accuracy check; any gap gets looked into." },
+  { id: "w10", t: "wt", ch: 24, q: "Why track weight differences by supplier?", o: ["So a repeating cause shows up", "To decide selling prices", "Because NMIS requires a chart", "To pay suppliers less automatically"], a: 0, x: "Patterns point to the root cause, such as one supplier's labels." },
+  { id: "w11", t: "wt", ch: 22, q: "Where do weight errors most likely surface each week?", o: ["The Thursday inbound and outbound reconciliation", "The Monday COMI requests", "The daily footbath check", "The LTO renewal"], a: 0, x: "Accurate receiving weights are what make the weekly reconciliations match." },
+  { id: "w12", t: "wt", ch: 24, q: "What is a good control for catch-weight lists?", o: ["A second person checks each pallet's list", "Round every weight to the nearest 10 kg", "Skip lists for small pallets", "Let the trucker fill them in"], a: 0, x: "A second check catches typos before they reach the system." },
+
+  // ---------- Processed products (FDA)
+  { id: "f01", t: "fda", ch: 4, q: "Processed products such as hotdogs from suppliers like CDO are regulated by…", o: ["FDA", "NMIS", "BAI", "DENR"], a: 0, x: "Oversight of processed meat products moved from NMIS to FDA in July 2016." },
+  { id: "f02", t: "fda", ch: 4, q: "Since when has FDA regulated processed meat products?", o: ["July 2016", "January 2000", "March 2024", "It never has"], a: 0, x: "July 2016." },
+  { id: "f03", t: "fda", ch: 4, q: "Each processed product must have an FDA…", o: ["Certificate of Product Registration (CPR)", "COMI", "MIC", "Shipping Permit"], a: 0, x: "Processed foods must be registered with FDA (CPR) before distribution or sale." },
+  { id: "f04", t: "fda", ch: 4, q: "Uncooked processed pork entering Pangasinan needs which documents? Select all that apply.", o: ["License to Operate (LTO)", "FDA Certificate of Product Registration", "Veterinary shipping permit", "COMI"], a: [0, 1, 2], x: "Pangasinan's checkpoint order lists LTO, CPR and a veterinary shipping permit for uncooked processed pork." },
+  { id: "f05", t: "fda", ch: 4, q: "What is still to confirm about processed products at JJF?", o: ["Whether JJF holds an FDA License to Operate as a distributor", "Whether hotdogs need to stay frozen", "Whether processed products exist", "Whether Warehouse receives them"], a: 0, x: "FDA licenses food distributors and wholesalers too, so JJF may need its own FDA LTO." },
+  { id: "f06", t: "fda", ch: 4, q: "True or false: processed products stored at JJF follow the same hygiene and temperature rules as the meat.", o: ["True", "False"], tf: true, a: 0, x: "True. They share JJF's cold rooms, so the same hygiene and temperature care applies." },
+
+  // ---------- Labels & expiry
+  { id: "e01", t: "exp", ch: 13, q: "Imported boxes show an expiry about 2 years after production. What is that date most likely?", o: ["The producer's best-before (quality) date, assuming the meat stays frozen", "A hard safety cutoff", "The date the COMI expires", "The LTO expiry"], a: 0, x: "It's a best-before date for quality; it only holds if the cold chain never broke." },
+  { id: "e02", t: "exp", ch: 13, q: "True or false: meat kept constantly at −18°C (0°F) stays safe, and only its quality drops over long storage.", o: ["True", "False"], tf: true, a: 0, x: "True. USDA says food stored constantly at 0°F stays safe; long storage affects quality." },
+  { id: "e03", t: "exp", ch: 13, q: "NMIS's minimum labeling for imported meat includes… Select all that apply.", o: ["Date of manufacture and packaging", "Best-before or expiration date", "Handling and storage instructions", "The selling price"], a: [0, 1, 2], x: "Per NMIS MC 07-2021-018; improperly labeled imported meat can be seized." },
+  { id: "e04", t: "exp", ch: 13, q: "How should expiry dates be used when sending stock out?", o: ["Send the earliest-expiring lot of the same product first", "Send the newest stock first", "Ignore them while frozen", "Send by box size"], a: 0, x: "Within a product, first-expiry-first-out keeps stock moving." }
+];
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const byId = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+const TK = Object.keys(TOPICS);
+const LET = "ABCDEFGH";
+const PASS = 80;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const multi = q => Array.isArray(q.a);
+const key = q => (multi(q) ? q.a : [q.a]).slice().sort().join(",");
+const isRight = (q, sel) => (sel || []).slice().sort().join(",") === key(q);
+const permOf = q => q.tf ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i));
+const countIn = t => QUESTIONS.filter(q => q.t === t).length;
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+let miss = new Set(store.get("jjfq-miss", []));
+let mastered = new Set(store.get("jjfq-mastered", []));
+let hist = store.get("jjfq-hist", []);
+const save = () => { store.set("jjfq-miss", [...miss]); store.set("jjfq-mastered", [...mastered]); store.set("jjfq-hist", hist.slice(0, 10)); };
+
+function run(ids) {
+  const order = shuffle(ids);
+  return { order, i: 0, perm: Object.fromEntries(order.map(id => [id, permOf(byId[id])])), sel: {}, done: {}, right: 0, wrong: 0 };
+}
+const poolFor = topics => QUESTIONS.filter(q => topics.includes(q.t)).map(q => q.id);
+function init() {
+  return { view: "practice", topics: TK.slice(), P: run(poolFor(TK)), M: null, cfg: { n: 30, timer: true }, E: null, R: null, confirm: false, reset: false };
+}
+let S;
+
+function tabs() {
+  const t = [["practice", "Practice"], ["exam", "Exam"], ["mistakes", "Mistakes"]];
+  const cur = S.view === "setup" || S.view === "results" ? "exam" : S.view;
+  $("#tabs").innerHTML = t.map(([k, l]) => `<button class="tab" role="tab" data-act="tab" data-k="${k}" aria-selected="${cur === k}">${l}${k === "mistakes" ? `<span class="n">${miss.size}</span>` : ""}${k === "exam" && S.E ? `<span class="n">in progress</span>` : ""}</button>`).join("");
+}
+
+function chips() {
+  const all = S.topics.length === TK.length;
+  return `<div class="chips" role="group" aria-label="Topics"><button class="chip" data-act="topic" data-k="all" aria-pressed="${all}">All topics<small>${QUESTIONS.length}</small></button>` +
+    TK.map(k => `<button class="chip" data-act="topic" data-k="${k}" aria-pressed="${!all && S.topics.includes(k)}">${esc(TOPICS[k])}<small>${countIn(k)}</small></button>`).join("") + `</div>`;
+}
+
+function optsHTML(q, st, reveal) {
+  const sel = st.sel[q.id] || [];
+  return `<div class="opts">` + st.perm[q.id].map((oi, n) => {
+    let c = "";
+    const picked = sel.includes(oi), good = (multi(q) ? q.a : [q.a]).includes(oi);
+    if (reveal) { if (good) c = "ok"; else if (picked) c = "bad"; }
+    else if (picked) c = "sel";
+    return `<button class="opt ${c}" data-act="pick" data-o="${oi}" ${reveal ? "disabled" : ""} aria-pressed="${picked}"><b>${LET[n]}</b><span>${esc(q.o[oi])}</span></button>`;
+  }).join("") + `</div>`;
+}
+
+function cardHTML(q, st, n, total, mode) {
+  const reveal = mode !== "exam" && st.done[q.id];
+  const right = reveal && isRight(q, st.sel[q.id]);
+  const stamp = reveal ? `<div class="stamp ${right ? "ok" : "bad"}">${right ? "Correct" : "Not quite"}</div>` : "";
+  const flag = mode === "exam" && S.E.flag[q.id];
+  let actions = "";
+  if (mode === "exam") {
+    actions = `<button class="btn" data-act="prev" ${n === 1 ? "disabled" : ""}>Previous</button><button class="btn" data-act="flag">${flag ? "Unflag" : "Flag for review"}</button><span class="grow"></span>` +
+      (n < total ? `<button class="btn main" data-act="next">Next</button>` : `<button class="btn main" data-act="submit">Finish exam</button>`);
+  } else if (!reveal) {
+    actions = multi(q) ? `<button class="btn main" data-act="check" ${(st.sel[q.id] || []).length ? "" : "disabled"}>Check answer</button>` : `<span class="muted">Tap an answer. Keys 1–${q.o.length} work too.</span>`;
+    actions += `<span class="grow"></span><button class="btn" data-act="skip">Skip</button>`;
+  } else {
+    actions = `<button class="btn" data-act="prev" ${st.i === 0 ? "disabled" : ""}>Previous</button><span class="grow"></span><button class="btn main" data-act="next">Next question</button>`;
+  }
+  return `<section class="card" aria-live="polite">
+    <div class="strip"><span>Question ${n} of ${total}${flag ? " · flagged" : ""}</span><span>${esc(TOPICS[q.t])} · Video ch. ${q.ch}</span></div>
+    <div class="body">${stamp}
+      <p class="qtext">${esc(q.q)}</p>
+      <p class="hint">${multi(q) ? "Select all that apply." : q.tf ? "True or false." : "Choose one."}</p>
+      ${optsHTML(q, st, reveal)}
+      ${reveal ? `<div class="why"><p>${esc(q.x)}</p><p class="ref">Video chapter ${q.ch} · ${esc(TOPICS[q.t])}</p></div>` : ""}
+      <div class="row">${actions}</div>
+    </div></section>`;
+}
+
+function topicBars(getter) {
+  return `<div class="bars">` + TK.map(k => { const [a, b] = getter(k); if (!b) return ""; const p = Math.round(a / b * 100);
+    return `<div class="bar"><span>${esc(TOPICS[k])}</span><span>${a}/${b}</span><span class="t"><i class="${p < PASS && getter.lo ? "lo" : ""}" style="width:${p}%"></i></span></div>`; }).join("") + `</div>`;
+}
+const masteredBy = k => [QUESTIONS.filter(q => q.t === k && mastered.has(q.id)).length, countIn(k)];
+
+function histHTML() {
+  if (!hist.length) return `<p class="muted">No exams yet. Your last 10 scores are kept in this browser.</p>`;
+  return `<div class="hist">` + hist.map(h => `<div><span>${esc(h.d)} · ${h.n} questions</span><span class="${h.p >= PASS ? "ans-ok" : "ans-bad"}">${h.p}%</span></div>`).join("") + `</div>`;
+}
+
+function practiceView(st, label) {
+  if (!st || !st.order.length) {
+    return `<section class="card"><div class="empty"><h2>${label === "mistakes" ? "No saved mistakes" : "No questions"}</h2><p>${label === "mistakes" ? "Wrong answers from practice and exams land here, so you can drill them until they stick." : "Pick at least one topic."}</p>${label === "mistakes" ? `<div class="row"><button class="btn main" data-act="tab" data-k="practice">Go to practice</button></div>` : ""}</div></section>`;
+  }
+  if (st.i >= st.order.length) {
+    const t = st.right + st.wrong;
+    return `<section class="card"><div class="empty"><h2>Round complete</h2><p>You answered ${t} of ${st.order.length} questions: ${st.right} right, ${st.wrong} wrong.</p><div class="row"><button class="btn main" data-act="again">Shuffle and go again</button>${miss.size ? `<button class="btn" data-act="tab" data-k="mistakes">Drill ${miss.size} mistakes</button>` : ""}</div></div></section>`;
+  }
+  return cardHTML(byId[st.order[st.i]], st, st.i + 1, st.order.length, label);
+}
+
+function practicePanel(st) {
+  const t = st ? st.right + st.wrong : 0;
+  const pct = t ? Math.round(st.right / t * 100) : 0;
+  return `<aside class="panel">
+    <div class="box"><h2>This round</h2><div class="big">${st ? st.right : 0}<span class="muted"> / ${t} right</span></div>
+      <div class="prog"><i style="width:${st && st.order.length ? Math.round(t / st.order.length * 100) : 0}%"></i></div>
+      <p class="muted">${t} of ${st ? st.order.length : 0} answered${t ? ` · ${pct}% correct` : ""}</p></div>
+    <div class="box"><h2>Mastered</h2><p class="muted">${mastered.size} of ${QUESTIONS.length} answered right at least once</p>${topicBars(masteredBy)}
+      <div class="row">${S.reset ? `<button class="btn warn" data-act="reset2">Yes, clear my progress</button><button class="btn" data-act="reset0">Keep it</button>` : `<button class="btn" data-act="reset1">Clear progress</button>`}</div></div>
+  </aside>`;
+}
+
+function setupView() {
+  const pool = poolFor(S.topics).length;
+  const ns = [20, 30, 50].filter(n => n < pool).concat([pool]);
+  if (!ns.includes(S.cfg.n)) S.cfg.n = ns.includes(30) ? 30 : ns[ns.length - 1];
+  return `<section class="card"><div class="strip"><span>Exam settings</span><span>Pass mark ${PASS}%</span></div><div class="body">
+    <p class="field-l">Number of questions</p><div class="seg">${ns.map(n => `<button class="chip" data-act="n" data-k="${n}" aria-pressed="${S.cfg.n === n}">${n === pool ? `All ${n}` : n}</button>`).join("")}</div>
+    <p class="field-l">Timer</p><div class="seg"><button class="chip" data-act="timer" data-k="1" aria-pressed="${S.cfg.timer}">1 minute per question</button><button class="chip" data-act="timer" data-k="0" aria-pressed="${!S.cfg.timer}">No timer</button></div>
+    <p class="muted">Questions are drawn at random from the topics selected above. No answers are shown until you finish; then you get a score by topic and a full review.</p>
+    <div class="row"><button class="btn main" data-act="start" ${pool ? "" : "disabled"}>Start exam</button></div></div></section>`;
+}
+
+function examLeft() {
+  if (!S.E.limit) return null;
+  return Math.max(0, S.E.limit - Math.floor((Date.now() - S.E.start) / 1000));
+}
+function examView() {
+  const E = S.E, q = byId[E.ids[E.i]];
+  return cardHTML(q, E, E.i + 1, E.ids.length, "exam");
+}
+function examPanel() {
+  const E = S.E, left = examLeft(), answered = E.ids.filter(id => (E.sel[id] || []).length).length;
+  return `<aside class="panel">
+    <div class="box"><h2>Time</h2>${left === null ? `<p class="muted">No timer</p>` : `<div class="timer ${left < 120 ? "low" : ""}" id="timer">${mmss(left)}</div>`}
+      <p class="muted">${answered} of ${E.ids.length} answered</p>
+      <div class="row">${S.confirm ? `<button class="btn main" data-act="submit2">Submit now</button><button class="btn" data-act="cancel">Keep going</button>` : `<button class="btn main" data-act="submit">Finish exam</button>`}</div>
+      ${S.confirm && answered < E.ids.length ? `<p class="muted">${E.ids.length - answered} unanswered will count as wrong.</p>` : ""}</div>
+    <div class="box"><h2>Questions</h2><div class="nav">${E.ids.map((id, n) => `<button data-act="go" data-k="${n}" class="${(E.sel[id] || []).length ? "a" : ""} ${E.flag[id] ? "f" : ""} ${n === E.i ? "c" : ""}" aria-label="Question ${n + 1}">${n + 1}</button>`).join("")}</div>
+      <p class="muted">Shaded: answered. Orange: flagged.</p></div>
+  </aside>`;
+}
+
+function resultsView() {
+  const R = S.R, pass = R.p >= PASS;
+  const wrong = R.ids.filter(id => !isRight(byId[id], R.sel[id]));
+  const list = (S.showAll ? R.ids : wrong).map((id, n) => {
+    const q = byId[id], sel = R.sel[id] || [], ok = isRight(q, sel);
+    const yours = sel.length ? sel.map(i => esc(q.o[i])).join("; ") : "No answer";
+    const right = (multi(q) ? q.a : [q.a]).map(i => esc(q.o[i])).join("; ");
+    return `<div class="ri ${ok ? "" : "w"}"><p class="q">${esc(q.q)}</p>${ok ? "" : `<p class="ans-bad">Your answer: ${yours}</p>`}<p class="ans-ok">Correct: ${right}</p><p class="muted">${esc(q.x)} · Video ch. ${q.ch}</p></div>`;
+  }).join("");
+  return `<section class="card cert"><div class="strip"><span>Exam result · ${esc(R.d)}</span><span>${R.n} questions</span></div><div class="body">
+      <div class="stamp ${pass ? "ok" : "bad"}">${pass ? "Passed" : "Retake"}</div>
+      <p class="muted">Score</p><div class="score">${R.p}%</div><p>${R.s} of ${R.n} right. The pass mark is ${PASS}%.</p>
+      <div class="row"><button class="btn main" data-act="drill" ${wrong.length ? "" : "disabled"}>Drill the ${wrong.length} wrong</button><button class="btn" data-act="tab" data-k="setup">New exam</button><button class="btn" data-act="all">${S.showAll ? "Show wrong only" : "Show all answers"}</button></div>
+    </div></section>
+    <div class="rev">${list || `<div class="ri"><p class="q">Every answer was right.</p></div>`}</div>`;
+}
+function resultsPanel() {
+  const R = S.R;
+  const by = k => { const ids = R.ids.filter(id => byId[id].t === k); return [ids.filter(id => isRight(byId[id], R.sel[id])).length, ids.length]; };
+  by.lo = true;
+  return `<aside class="panel"><div class="box"><h2>By topic</h2>${topicBars(by)}</div><div class="box"><h2>Past exams</h2>${histHTML()}</div></aside>`;
+}
+
+function render() {
+  tabs();
+  let main = "", side = "", top = "";
+  if (S.view === "practice") { top = chips(); main = practiceView(S.P, "practice"); side = practicePanel(S.P); }
+  else if (S.view === "mistakes") { main = practiceView(S.M, "mistakes"); side = practicePanel(S.M); }
+  else if (S.view === "setup") { top = chips(); main = setupView(); side = `<aside class="panel"><div class="box"><h2>Past exams</h2>${histHTML()}</div></aside>`; }
+  else if (S.view === "exam") { main = examView(); side = examPanel(); }
+  else if (S.view === "results") { main = resultsView(); side = resultsPanel(); }
+  $("#app").innerHTML = top + `<div>${main}</div>` + side + `<p class="foot">Built from JJF's Compliance Department SOP (Nov 26, 2026), the Receiving Procedure, and NMIS, BAI, FDA and Pangasinan rules researched in Nov 2026. Items still marked "to confirm" at JJF are asked only as open questions. Progress is kept in this browser only.</p>`;
+}
+
+function cur() { return S.view === "mistakes" ? S.M : S.P; }
+function check(st, q) {
+  st.done[q.id] = true;
+  if (isRight(q, st.sel[q.id])) { st.right++; mastered.add(q.id); if (S.view === "mistakes") miss.delete(q.id); }
+  else { st.wrong++; miss.add(q.id); }
+  save();
+}
+function submitExam() {
+  const E = S.E, d = new Date();
+  const s = E.ids.filter(id => isRight(byId[id], E.sel[id])).length;
+  E.ids.forEach(id => { if (isRight(byId[id], E.sel[id])) mastered.add(id); else miss.add(id); });
+  const p = Math.round(s / E.ids.length * 100);
+  const ds = d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  S.R = { ids: E.ids, sel: E.sel, s, n: E.ids.length, p, d: ds };
+  hist.unshift({ d: ds, n: E.ids.length, p }); hist = hist.slice(0, 10);
+  save(); S.E = null; S.confirm = false; S.showAll = false; S.view = "results";
+}
+
+function act(a, k, o) {
+  const st = cur();
+  if (a === "tab") {
+    if (k === "practice") S.view = "practice";
+    else if (k === "mistakes") { S.view = "mistakes"; if (!S.M || S.M.i >= S.M.order.length || !S.M.order.length) S.M = run([...miss]); }
+    else if (k === "exam") S.view = S.E ? "exam" : (S.R && S.view !== "results" ? "results" : "setup");
+    else if (k === "setup") S.view = S.E ? "exam" : "setup";
+    S.reset = false;
+  } else if (a === "topic") {
+    if (k === "all") S.topics = TK.slice();
+    else if (S.topics.length === TK.length) S.topics = [k];
+    else { S.topics = S.topics.includes(k) ? S.topics.filter(t => t !== k) : S.topics.concat(k); if (!S.topics.length) S.topics = TK.slice(); }
+    if (S.view === "practice") S.P = run(poolFor(S.topics));
+  } else if (a === "pick") {
+    const q = S.view === "exam" ? byId[S.E.ids[S.E.i]] : byId[st.order[st.i]];
+    const box = S.view === "exam" ? S.E : st;
+    let sel = box.sel[q.id] || [];
+    if (multi(q)) sel = sel.includes(o) ? sel.filter(x => x !== o) : sel.concat(o); else sel = [o];
+    box.sel[q.id] = sel;
+    if (S.view !== "exam" && !multi(q)) check(st, q);
+  } else if (a === "check") { check(st, byId[st.order[st.i]]); }
+  else if (a === "next") { if (S.view === "exam") S.E.i = Math.min(S.E.i + 1, S.E.ids.length - 1); else st.i++; }
+  else if (a === "skip") { st.order.push(st.order.splice(st.i, 1)[0]); if (st.order.length === 1) st.i++; }
+  else if (a === "prev") { if (S.view === "exam") S.E.i = Math.max(0, S.E.i - 1); else st.i = Math.max(0, st.i - 1); }
+  else if (a === "again") { if (S.view === "mistakes") S.M = run([...miss]); else S.P = run(poolFor(S.topics)); }
+  else if (a === "go") S.E.i = +k;
+  else if (a === "flag") S.E.flag[S.E.ids[S.E.i]] = !S.E.flag[S.E.ids[S.E.i]];
+  else if (a === "n") S.cfg.n = +k;
+  else if (a === "timer") S.cfg.timer = k === "1";
+  else if (a === "start") {
+    const ids = shuffle(poolFor(S.topics)).slice(0, S.cfg.n);
+    S.E = { ids, i: 0, perm: Object.fromEntries(ids.map(id => [id, permOf(byId[id])])), sel: {}, flag: {}, start: Date.now(), limit: S.cfg.timer ? ids.length * 60 : 0 };
+    S.view = "exam"; S.confirm = false;
+  } else if (a === "submit") S.confirm = true;
+  else if (a === "cancel") S.confirm = false;
+  else if (a === "submit2") submitExam();
+  else if (a === "drill") { S.M = run(S.R.ids.filter(id => !isRight(byId[id], S.R.sel[id]))); S.view = "mistakes"; }
+  else if (a === "all") S.showAll = !S.showAll;
+  else if (a === "reset1") S.reset = true;
+  else if (a === "reset0") S.reset = false;
+  else if (a === "reset2") { mastered = new Set(); miss = new Set(); save(); S.reset = false; S.P = run(poolFor(S.topics)); S.M = null; }
+  render();
+  if (a === "next" || a === "prev" || a === "go" || a === "start" || a === "submit2") { const c = $(".card"); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: "start" }); }
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b || b.disabled) return;
+  act(b.dataset.act, b.dataset.k, b.dataset.o !== undefined ? +b.dataset.o : undefined);
+});
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const opts = [...document.querySelectorAll(".opt")];
+  const d = parseInt(e.key, 10);
+  if (d >= 1 && d <= opts.length && !opts[d - 1].disabled) { e.preventDefault(); opts[d - 1].click(); return; }
+  if (e.key === "Enter" && !(e.target.closest && e.target.closest("button"))) {
+    const b = document.querySelector('[data-act="check"]:not([disabled]),[data-act="next"],[data-act="again"]');
+    if (b) { e.preventDefault(); b.click(); }
+  }
+});
+
+const tick = setInterval(() => {
+  if (!S || S.view !== "exam" || !S.E || !S.E.limit) return;
+  const left = examLeft(), el = $("#timer");
+  if (left <= 0) { submitExam(); render(); return; }
+  if (el) { el.textContent = mmss(left); el.classList.toggle("low", left < 120); }
+}, 1000);
+
+const boot = d => { S = d && d.view && d.P ? d : init(); render(); };
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
