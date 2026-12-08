@@ -1,9 +1,13 @@
 // JJF HIRAC Quiz: offline support.
-// Pages load from the network first so updates show right away; the cached copy is used offline.
-const CACHE = "jjf-hirac-quiz-v2";
+// Everything loads from the network first so updates show right away;
+// the saved copy is used when there is no connection.
+const CACHE = "jjf-hirac-quiz-v3";
 const ASSETS = [
   "./",
   "./index.html",
+  "./admin.html",
+  "./config.js",
+  "./questions.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -25,20 +29,27 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const req = event.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
 
-  if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req)
-        .then(res => {
+  event.respondWith(
+    fetch(req)
+      .then(res => {
+        if (res.status === 200) {
           const copy = res.clone();
-          caches.open(CACHE).then(cache => cache.put("./index.html", copy));
-          return res;
-        })
-        .catch(() => caches.match("./index.html"))
-    );
-    return;
-  }
-
-  event.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+          caches.open(CACHE).then(cache => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(async () => {
+        const hit = await caches.match(req, { ignoreSearch: true });
+        if (hit) return hit;
+        if (req.mode === "navigate") {
+          const page = url.pathname.endsWith("admin.html") ? "./admin.html" : "./index.html";
+          return caches.match(page);
+        }
+        return Response.error();
+      })
+  );
 });

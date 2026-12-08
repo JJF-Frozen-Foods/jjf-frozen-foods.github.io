@@ -187,6 +187,18 @@
     .face .a { font-size: 1.05rem; font-weight: 700; color: var(--ok-text); margin-bottom: 10px; }
     .face .tap { margin-top: auto; padding-top: 14px; font-size: 0.8rem; color: var(--light); text-align: center; }
 
+    .details { margin-top: 14px; display: grid; gap: 10px; }
+    .field { display: grid; gap: 4px; font-weight: 600; font-size: 0.9rem; }
+    .field input {
+      font: inherit; font-weight: 400; font-size: 1rem; min-height: 48px; padding: 10px 12px;
+      border: 1.5px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--text);
+    }
+    .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+    .warn { margin: -4px 0 0; color: var(--bad-text); font-size: 0.88rem; font-weight: 600; }
+    .send { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 0.92rem; font-weight: 600; border: 1px solid; }
+    .send.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .send.med { background: var(--med-bg); color: var(--med-text); border-color: var(--med-border); }
+
     footer { text-align: center; font-size: 0.78rem; color: var(--light); padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
     footer a { color: var(--accent); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -210,223 +222,9 @@
     <a href="../">JJF SOPs and protocols</a>
   </footer>
 
+  <script src="config.js"></script>
+  <script src="questions.js"></script>
   <script>
-    const QUESTIONS = [
-      {
-        id: "q1",
-        prompt: "What does HIRAC stand for?",
-        options: [
-          { id: "a", text: "Hazard Inspection, Risk Analysis and Correction" },
-          { id: "b", text: "Hazard Identification, Risk Assessment and Control" },
-          { id: "c", text: "Health Investigation, Risk Audit and Compliance" },
-          { id: "d", text: "Hazard Identification, Risk Avoidance and Certification" }
-        ],
-        answer: "b",
-        explanation: "HIRAC means Hazard Identification, Risk Assessment and Control. The three steps match the three column groups on your BOSH workshop form.",
-        ok: "Good start.",
-        bad: "Not quite."
-      },
-      {
-        id: "q2",
-        prompt: "Under DOLE's guidance on DO 198-18, what does JJF's own HIRAC decide besides its control measures?",
-        options: [
-          { id: "a", text: "JJF's NMIS accreditation category" },
-          { id: "b", text: "The DENR water class of JJF's discharge" },
-          { id: "c", text: "JJF's risk classification (low, medium or high), which together with headcount sets the minimum number of safety officers, OH personnel and medical facilities" },
-          { id: "d", text: "The minimum wage for cold storage workers" }
-        ],
-        answer: "c",
-        explanation: "DOLE Labor Advisory 04-19 says each establishment sets its own risk level from its HIRAC. That level and the number of workers then set how many safety officers, OH personnel and medical facilities it needs at minimum.",
-        hint: "Think about what SO2 staffing depends on.",
-        ok: "Exactly right.",
-        bad: "Not this one."
-      },
-      {
-        id: "q3",
-        prompt: "Ice has built up on the floor at a cold room door. In HIRAC terms, the ice itself is a…",
-        options: [
-          { id: "a", text: "Risk" },
-          { id: "b", text: "Hazard" },
-          { id: "c", text: "Control" },
-          { id: "d", text: "Incident" }
-        ],
-        answer: "b",
-        explanation: "A hazard is anything that could cause harm. The risk is how likely someone is to slip on the ice and how badly they would be hurt.",
-        ok: "Correct.",
-        bad: "Close, but no."
-      },
-      {
-        id: "q4",
-        prompt: "Workers spend long periods inside JJF's sub-zero cold rooms. What type of hazard is the cold?",
-        options: [
-          { id: "a", text: "Chemical" },
-          { id: "b", text: "Biological" },
-          { id: "c", text: "Physical" },
-          { id: "d", text: "Ergonomic" }
-        ],
-        answer: "c",
-        explanation: "Extreme temperatures are physical hazards, like noise, vibration and poor lighting. Cold stress can lead to hypothermia and frostbite.",
-        ok: "That's it.",
-        bad: "Not quite."
-      },
-      {
-        id: "q5",
-        prompt: "Your BOSH form splits hazards into Safety Hazards and Health Hazards. Which JJF hazard goes under Health Hazards?",
-        options: [
-          { id: "a", text: "Wet floor in the meat-washing area" },
-          { id: "b", text: "Pallets of boxes stacked too high" },
-          { id: "c", text: "A truck reversing at the receiving area" },
-          { id: "d", text: "Lifting heavy meat boxes over and over (back and joint pain)" }
-        ],
-        answer: "d",
-        explanation: "Safety hazards cause sudden injuries such as slips, falling loads or being struck. Health hazards cause harm over time. In the workshop's Group 1 sample, improper lifting of boxes was also filed under Health Hazards.",
-        hint: "Which harm builds up slowly instead of happening all at once?",
-        ok: "Right.",
-        bad: "Not this one."
-      },
-      {
-        id: "q6",
-        prompt: "A fluorescent lamp breaks in the warehouse. What type of hazard is the main concern?",
-        options: [
-          { id: "a", text: "Chemical (mercury vapor)" },
-          { id: "b", text: "Biological" },
-          { id: "c", text: "Ergonomic" },
-          { id: "d", text: "Psychosocial" }
-        ],
-        answer: "a",
-        explanation: "Fluorescent lamps contain mercury, and a broken one releases mercury vapor, which is a chemical hazard. That is why your purchase request included supplies for lamp breakage.",
-        ok: "Spot on.",
-        bad: "Not quite."
-      },
-      {
-        id: "q7",
-        prompt: "On the workshop's 3×3 matrix, slipping on the wet floor in the meat-washing area is rated Likelihood 3 and Severity 2. What are the risk score and level?",
-        options: [
-          { id: "a", text: "5, MEDIUM" },
-          { id: "b", text: "6, MEDIUM" },
-          { id: "c", text: "6, HIGH" },
-          { id: "d", text: "9, HIGH" }
-        ],
-        answer: "b",
-        explanation: "Risk = Likelihood × Severity, so 3 × 2 = 6. On the workshop matrix, 1–3 is LOW, 4–6 is MEDIUM and 9 is HIGH.",
-        hint: "Multiply. Don't add.",
-        ok: "Correct math.",
-        bad: "Check the formula."
-      },
-      {
-        id: "q8",
-        prompt: "On your BOSH workshop form, how soon must the controls for a HIGH-risk hazard be in place?",
-        options: [
-          { id: "a", text: "Within 1–7 days" },
-          { id: "b", text: "Within 1–15 days" },
-          { id: "c", text: "Within 1–30 days" },
-          { id: "d", text: "At the next annual review" }
-        ],
-        answer: "a",
-        explanation: "The workshop's due-date guide is HIGH within 1–7 days, MEDIUM within 1–15 days and LOW within 1–30 days.",
-        ok: "Yes.",
-        bad: "Not quite."
-      },
-      {
-        id: "q9",
-        prompt: "Which control best protects a worker from being locked inside a cold room by accident?",
-        options: [
-          { id: "a", text: "A thermal jacket and gloves" },
-          { id: "b", text: "A sign saying \"Check inside before closing\"" },
-          { id: "c", text: "An inside door-release handle and an alarm button inside the room" },
-          { id: "d", text: "Reminding workers about it at toolbox meetings" }
-        ],
-        answer: "c",
-        explanation: "The release handle and alarm are engineering controls. They work even when someone forgets to check, so they rank above signs and reminders (administrative controls) and above PPE.",
-        ok: "Strong choice.",
-        bad: "Not the strongest option."
-      },
-      {
-        id: "q10",
-        prompt: "Scheduled warm-up breaks for cold room workers are what kind of control?",
-        options: [
-          { id: "a", text: "Engineering" },
-          { id: "b", text: "Administrative" },
-          { id: "c", text: "PPE" },
-          { id: "d", text: "Elimination" }
-        ],
-        answer: "b",
-        explanation: "Changing how or how long people work (schedules, rotation, rest breaks) is an administrative control. The hazard stays the same, but exposure goes down.",
-        ok: "Correct.",
-        bad: "Not quite."
-      },
-      {
-        id: "q11",
-        prompt: "What is the correct order of the hierarchy of controls, from most to least effective?",
-        options: [
-          { id: "a", text: "PPE → Administrative → Engineering → Substitution → Elimination" },
-          { id: "b", text: "Engineering → Elimination → Substitution → PPE → Administrative" },
-          { id: "c", text: "Elimination → Substitution → Engineering → Administrative → PPE" },
-          { id: "d", text: "Substitution → Elimination → Administrative → Engineering → PPE" }
-        ],
-        answer: "c",
-        explanation: "Removing the hazard (elimination) works best. PPE is the last line of defense because it only protects the person wearing it, and only when it's worn correctly.",
-        ok: "Textbook.",
-        bad: "Not the right order."
-      },
-      {
-        id: "q12",
-        prompt: "Compliance checks product temperature with the IR gun at the truck's rear door. What is the biggest hazard to that person?",
-        options: [
-          { id: "a", text: "Radiation from the IR thermometer" },
-          { id: "b", text: "Being struck or pinned if the truck moves or reverses" },
-          { id: "c", text: "Noise from the reefer unit" },
-          { id: "d", text: "Cold burns from the thermometer" }
-        ],
-        answer: "b",
-        explanation: "Standing behind a truck puts you in its path. Typical controls are engine off, parking brake on, wheel chocks and a spotter before anyone works at the rear. An IR thermometer only reads heat and gives off nothing harmful.",
-        ok: "Right.",
-        bad: "Think about where you're standing."
-      },
-      {
-        id: "q13",
-        prompt: "JJF's refrigeration doesn't use ammonia. If a Freon-type (halocarbon) refrigerant leaks into a closed cold room, what is the main danger?",
-        options: [
-          { id: "a", text: "None, because only ammonia refrigerants are dangerous" },
-          { id: "b", text: "Suffocation, because the gas pushes out oxygen and collects near the floor" },
-          { id: "c", text: "Radiation exposure" },
-          { id: "d", text: "Damage to the products only" }
-        ],
-        answer: "b",
-        explanation: "Most halocarbon refrigerants are heavier than air, so a leak in a closed room can push out oxygen near the floor. Some newer refrigerants are also flammable, so confirm JJF's actual refrigerant from the unit nameplates before you rate this risk.",
-        ok: "Correct.",
-        bad: "Not quite."
-      },
-      {
-        id: "q14",
-        prompt: "Who should be involved in identifying the hazards of pallet stacking in JJF's cold rooms?",
-        options: [
-          { id: "a", text: "Only the safety officer" },
-          { id: "b", text: "Only management" },
-          { id: "c", text: "The warehouse helpers who do the stacking, with the safety officer and their supervisor" },
-          { id: "d", text: "Only the DOLE inspector" }
-        ],
-        answer: "c",
-        explanation: "The people who do the task know its real hazards and shortcuts best. Involving them makes the HIRAC accurate, and they are more likely to follow controls they helped decide on.",
-        ok: "Exactly.",
-        bad: "Not this one."
-      },
-      {
-        id: "q15",
-        prompt: "Besides the regular schedule, when should JJF review its HIRAC?",
-        options: [
-          { id: "a", text: "Only when DOLE comes to inspect" },
-          { id: "b", text: "Only once a year, no matter what happens" },
-          { id: "c", text: "After an accident or near miss, or when a task, process or piece of equipment changes" },
-          { id: "d", text: "Only when an employee files a complaint" }
-        ],
-        answer: "c",
-        explanation: "HIRAC is a living document. An incident shows the controls didn't work, and a change brings new hazards. For example, if JJF's meat cutting starts running regularly, it needs a fresh assessment.",
-        ok: "Well done.",
-        bad: "Not quite."
-      }
-    ];
-
     const BY_ID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
     const LETTERS = "ABCD";
     const PREFIX = "jjfHiracQuiz.";
@@ -453,10 +251,93 @@
       cardIdx: 0,
       flipped: false,
       shuffleQ: store.get("shuffleQ", true),
-      shuffleO: store.get("shuffleO", true)
+      shuffleO: store.get("shuffleO", true),
+      name: store.get("name", ""),
+      dept: store.get("dept", ""),
+      full: false,
+      startedAt: 0,
+      hintsUsed: {},
+      sendState: ""
     };
 
+    const ENDPOINT = (typeof HIRAC_CONFIG !== "undefined" && HIRAC_CONFIG.endpoint) || "";
+    const DEPARTMENTS = ["Compliance", "Warehouse", "Logistics", "Sales", "Accounting", "Maintenance", "Security", "Office / Admin"];
+
     const app = document.getElementById("app");
+
+    /* ---------- Saving results (kept on the phone until sent) ---------- */
+
+    function deviceId() {
+      let id = store.get("device", "");
+      if (!id) {
+        id = Math.random().toString(36).slice(2, 8).toUpperCase();
+        store.set("device", id);
+      }
+      return id;
+    }
+    function newId() {
+      try { return crypto.randomUUID(); } catch (e) {
+        return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+      }
+    }
+
+    function queueResult(payload) {
+      const outbox = store.get("outbox", []);
+      outbox.push(payload);
+      store.set("outbox", outbox);
+    }
+
+    let flushing = false;
+    async function flushOutbox() {
+      if (!ENDPOINT || flushing) return;
+      if (!store.get("outbox", []).length) return;
+      flushing = true;
+      setSendState("sending");
+      let failed = false;
+      while (true) {
+        const outbox = store.get("outbox", []);
+        if (!outbox.length) break;
+        const item = outbox[0];
+        let drop = false;
+        try {
+          const res = await fetch(ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(item)
+          });
+          const data = await res.json();
+          if (!data.ok) {
+            if (data.error === "bad-request") drop = true;   // malformed: never retry it
+            else throw new Error(data.error || "not saved");
+          }
+          drop = true;
+        } catch (e) {
+          failed = true;
+        }
+        if (drop) store.set("outbox", store.get("outbox", []).filter(x => x.id !== item.id));
+        if (failed) break;
+      }
+      flushing = false;
+      setSendState(failed ? "waiting" : "sent");
+    }
+
+    function setSendState(state) {
+      S.sendState = state;
+      const el = document.getElementById("send-status");
+      if (el) el.outerHTML = sendStatusHtml();
+    }
+
+    function sendStatusHtml() {
+      if (!ENDPOINT || !S.full || !S.sendState) return '<div id="send-status"></div>';
+      const msg = {
+        sending: ["med", "Sending your result…"],
+        sent: ["ok", "✓ Your result was sent."],
+        waiting: ["med", "No connection right now. Your result is saved on this phone and will send automatically when you're back online."]
+      }[S.sendState];
+      return `<div id="send-status" class="send ${msg[0]}" role="status">${esc(msg[1])}</div>`;
+    }
+
+    window.addEventListener("online", flushOutbox);
 
     function esc(str) {
       return String(str ?? "")
@@ -475,6 +356,19 @@
     function isCorrect(id) { return S.picks[id] === BY_ID[id].answer; }
 
     function startQuiz(ids) {
+      if (ENDPOINT && !S.name.trim()) {
+        S.mode = "home";
+        render(false);
+        const input = document.getElementById("name");
+        const warn = document.getElementById("name-warn");
+        if (warn) warn.hidden = false;
+        if (input) { input.focus(); input.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        return;
+      }
+      S.full = ids.length === QUESTIONS.length;
+      S.startedAt = Date.now();
+      S.hintsUsed = {};
+      S.sendState = "";
       S.order = S.shuffleQ ? shuffle(ids) : ids.slice();
       S.optOrder = {};
       S.order.forEach(id => {
@@ -523,14 +417,36 @@
     function finish() {
       const total = S.order.length;
       const score = S.order.filter(isCorrect).length;
-      if (total === QUESTIONS.length) {
+      if (S.full) {
         const best = store.get("best", null);
         if (!best || score > best.score) store.set("best", { score, total, date: new Date().toISOString() });
-        store.set("attempts", store.get("attempts", 0) + 1);
+        const attempt = store.get("attempts", 0) + 1;
+        store.set("attempts", attempt);
         store.set("last", { score, total });
+        if (ENDPOINT) {
+          queueResult({
+            id: newId(),
+            name: S.name.trim(),
+            dept: S.dept.trim(),
+            score,
+            total,
+            seconds: Math.round((Date.now() - S.startedAt) / 1000),
+            hints: Object.keys(S.hintsUsed).length,
+            attempt,
+            device: deviceId(),
+            answers: QUESTIONS.map(q => ({
+              q: q.id,
+              picked: S.picks[q.id] || "",
+              correct: S.picks[q.id] === q.answer,
+              hint: !!S.hintsUsed[q.id]
+            }))
+          });
+          S.sendState = "sending";
+        }
       }
       S.mode = "results";
       render(true);
+      if (S.full && ENDPOINT) flushOutbox();
     }
 
     /* ---------- Views ---------- */
@@ -542,7 +458,19 @@
       return `
         <section class="card">
           <h2>15 questions on JJF's HIRAC</h2>
-          <p class="muted" style="margin:0">Hazards at JJF's cold storage: receiving, the cold rooms, meat washing, fluorescent lamps and refrigeration. Scoring follows your BOSH SO2 workshop's 3×3 matrix.</p>
+          <p class="muted" style="margin:0">Hazards at JJF's cold storage: receiving, the cold rooms, meat washing, fluorescent lamps and refrigeration. Study with the flashcards, then take the quiz.</p>
+          ${ENDPOINT ? `
+          <div class="details">
+            <label class="field">Your full name
+              <input id="name" data-field="name" type="text" autocomplete="name" maxlength="80" placeholder="e.g. Juan Dela Cruz" value="${esc(S.name)}" />
+            </label>
+            <p id="name-warn" class="warn" hidden>Please type your name first. Your result is recorded under it.</p>
+            <label class="field">Department
+              <input id="dept" data-field="dept" type="text" list="dept-list" maxlength="60" placeholder="Choose or type" value="${esc(S.dept)}" />
+            </label>
+            <datalist id="dept-list">${DEPARTMENTS.map(d => `<option value="${esc(d)}"></option>`).join("")}</datalist>
+            <p class="small muted" style="margin:0">When you finish all 15 questions, your name, department and answers are sent to JJF Compliance.</p>
+          </div>` : ""}
           <div class="stats">
             <div class="stat"><b>${best ? best.score + "/" + best.total : "—"}</b><span>Best score</span></div>
             <div class="stat"><b>${last ? last.score + "/" + last.total : "—"}</b><span>Last score</span></div>
@@ -568,7 +496,7 @@
         <section class="card">
           <details class="ref">
             <summary>Quick reference: risk matrix and controls</summary>
-            <p class="small muted" style="margin:6px 0 0">Risk = Likelihood × Severity (each rated 1–3), from the BOSH SO2 workshop form.</p>
+            <p class="small muted" style="margin:6px 0 0">Risk = Likelihood × Severity, each rated 1 to 3.</p>
             <table class="matrix" aria-label="3 by 3 risk matrix">
               <tr><th>Likelihood ↓ / Severity →</th><th>1</th><th>2</th><th>3</th></tr>
               <tr><th>3</th><td class="lv-low">3</td><td class="lv-med">6</td><td class="lv-high">9</td></tr>
@@ -677,6 +605,7 @@
           <div class="score-big">${score}/${total}</div>
           <p style="margin:0 0 4px"><b>${pct}%</b> · ${esc(msg)}</p>
           ${best ? `<p class="small muted" style="margin:0">Best full score: ${best.score}/${best.total}</p>` : ""}
+          ${S.full ? sendStatusHtml() : (ENDPOINT ? '<p class="small muted" style="margin:8px 0 0">Practice round: retries of missed questions are not sent.</p>' : "")}
           <div class="btn-row">
             ${missed.length ? `<button class="btn primary" data-act="retry">Retry missed (${missed.length})</button>` : ""}
             <button class="btn ${missed.length ? "" : "primary"}" data-act="start">Restart all 15</button>
@@ -739,7 +668,7 @@
         case "retry": startQuiz(S.order.filter(id => !isCorrect(id))); break;
         case "cards": startCards(); break;
         case "home": goHome(); break;
-        case "hint": S.hint = true; render(false); break;
+        case "hint": S.hint = true; S.hintsUsed[S.order[S.idx]] = true; render(false); break;
         case "next": next(); break;
         case "flip": S.flipped = !S.flipped; render(false); break;
         case "prev": if (S.cardIdx > 0) { S.cardIdx--; S.flipped = false; render(false); } break;
@@ -747,6 +676,17 @@
           if (S.cardIdx < S.order.length - 1) { S.cardIdx++; S.flipped = false; render(false); }
           else goHome();
           break;
+      }
+    });
+
+    app.addEventListener("input", e => {
+      const field = e.target.dataset.field;
+      if (!field) return;
+      S[field] = e.target.value;
+      store.set(field, e.target.value);
+      if (field === "name" && e.target.value.trim()) {
+        const warn = document.getElementById("name-warn");
+        if (warn) warn.hidden = true;
       }
     });
 
@@ -775,6 +715,7 @@
     });
 
     render(false);
+    flushOutbox();
 
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       window.addEventListener("load", () => {
