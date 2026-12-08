@@ -1,7 +1,7 @@
 {
-  "name": "JJF HIRAC Review",
+  "name": "JJF HIRAC Quiz",
   "short_name": "HIRAC Quiz",
-  "description": "15-question review on Hazard Identification, Risk Assessment and Control at JJF Frozen Foods.",
+  "description": "15-question quiz on Hazard Identification, Risk Assessment and Control at JJF Frozen Foods.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

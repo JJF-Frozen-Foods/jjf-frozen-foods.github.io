@@ -1,6 +1,6 @@
-// JJF HIRAC Review: offline support.
+// JJF HIRAC Quiz: offline support.
 // Pages load from the network first so updates show right away; the cached copy is used offline.
-const CACHE = "jjf-hirac-quiz-v1";
+const CACHE = "jjf-hirac-quiz-v2";
 const ASSETS = [
   "./",
   "./index.html",
