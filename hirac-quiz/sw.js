@@ -1,7 +1,7 @@
 // JJF HIRAC Quiz: offline support.
 // Everything loads from the network first so updates show right away;
 // the saved copy is used when there is no connection.
-const CACHE = "jjf-hirac-quiz-v3";
+const CACHE = "jjf-hirac-quiz-v4";
 const ASSETS = [
   "./",
   "./index.html",
