@@ -2,12 +2,12 @@
 // Offline support for the shared JJF SOP library.
 // Pages and data: network first, saved copy when offline.
 // PDFs: saved copy first (each file URL carries its content version).
-const VERSION = 'cfc778db53';
+const VERSION = 'd5d9a82bf6';
 const SHELL = 'jjf-sop-shell-' + VERSION;
 const DOCS = 'jjf-sop-docs';
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const CDN = 'jjf-sop-cdn-' + PDFJS.split('/').filter(Boolean).pop();
-const SHELL_FILES = ["./", "index.html", "reader.html", "data/library.json?v=cfc778db53", "manifest.webmanifest", "static/app.css?v=cfc778db53", "static/documents.css?v=cfc778db53", "static/site.css?v=cfc778db53", "static/site.js?v=cfc778db53", "static/icon-180.png", "static/icon-192.png", "static/icon-512.png", "static/icon-maskable-512.png", "static/logo.png"];
+const SHELL_FILES = ["./", "index.html", "reader.html", "training.html", "data/library.json?v=d5d9a82bf6", "manifest.webmanifest", "static/app.css?v=d5d9a82bf6", "static/documents.css?v=d5d9a82bf6", "static/site.css?v=d5d9a82bf6", "static/site.js?v=d5d9a82bf6", "static/hirac-qr.png", "static/icon-180.png", "static/icon-192.png", "static/icon-512.png", "static/icon-maskable-512.png", "static/logo.png", "static/nmis-qr.png", "static/training-qr.png"];
 const CDN_FILES = [PDFJS + 'pdf.min.js', PDFJS + 'pdf.worker.min.js'];
 
 self.addEventListener('install', event => {

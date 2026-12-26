@@ -533,7 +533,55 @@
     else message('This document has no reading view. Download the original to open it.');
   }
 
-  // ---------- Both pages ----------
+  function initTraining() {
+    const nav = document.querySelector('.training-nav');
+    nav.classList.add('active');
+    nav.setAttribute('aria-current', 'page');
+    $('print-codes').hidden = false;
+    $('print-codes').onclick = () => window.print();
+
+    for (const row of document.querySelectorAll('.qr-row')) {
+      const actions = row.querySelector('.qr-actions');
+      const download = actions.querySelector('a');
+      const title = row.parentElement.querySelector('h2').textContent;
+      const target = row.parentElement.querySelector('.primary, .menu-link');
+      const url = new URL(target.getAttribute('href'), 'https://jjf-frozen-foods.github.io/').href;
+      function addAction(label, fn) {
+        const button = document.createElement('button');
+        button.textContent = label;
+        button.setAttribute('aria-label', label + ' for ' + title);
+        button.onclick = fn;
+        actions.append(button);
+        return button;
+      }
+      download.setAttribute('aria-label', 'Download QR for ' + title);
+      const copy = addAction('Copy link', async () => {
+        try {
+          await navigator.clipboard.writeText(url);
+          copy.textContent = 'Copied!';
+          $('share-status').textContent = 'Copied link for ' + title;
+          setTimeout(() => { copy.textContent = 'Copy link'; }, 2000);
+        } catch {
+          window.prompt('Copy this link', url);
+        }
+      });
+      // Prepare the image before the click so native sharing keeps user activation.
+      if (navigator.canShare && navigator.share) {
+        fetch(download.href).then(response => {
+          if (!response.ok) throw new Error('QR image unavailable');
+          return response.blob();
+        }).then(blob => {
+          const files = [new File([blob], download.download, {type:'image/png'})];
+          if (navigator.canShare({files})) addAction('Share QR', async () => {
+            try { await navigator.share({files, title}); }
+            catch (error) { if (error.name !== 'AbortError') download.click(); }
+          });
+        }).catch(() => {}); // The download link always works without Web Share.
+      }
+    }
+  }
+
+  // ---------- Shared app shell ----------
 
   function badge() {
     const b = $('connection');
@@ -558,5 +606,7 @@
   if (canCache) navigator.serviceWorker.register('sw.js').catch(() => {});
   else { const note = $('side-offline'); if (note) note.hidden = true; }
 
-  (document.body.dataset.page === 'reader' ? initReader : initLibrary)().catch(error => console.error(error));
+  const page = document.body.dataset.page;
+  if (page === 'training') initTraining();
+  else (page === 'reader' ? initReader : initLibrary)().catch(error => console.error(error));
 })();

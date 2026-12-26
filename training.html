@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#183847">
+  <title>Training &amp; Quizzes | JJF Frozen Foods</title>
+  <link rel="icon" href="static/icon-192.png">
+  <link rel="apple-touch-icon" href="static/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="static/app.css?v=d5d9a82bf6">
+  <link rel="stylesheet" href="static/documents.css?v=d5d9a82bf6">
+  <link rel="stylesheet" href="static/site.css?v=d5d9a82bf6">
+  <script src="static/site.js?v=d5d9a82bf6" data-version="d5d9a82bf6" defer></script>
+</head>
+<body data-page="training">
+<header class="topbar"><a class="brand" href="index.html"><img src="static/logo.png" alt="JJF"><span>JJF FROZEN FOODS<small>SOPs and protocols</small></span></a><div class="top-actions"><span id="connection" class="badge" hidden></span><button type="button" id="install" class="button secondary install-button" hidden>Install app</button></div></header>
+
+<div class="app-layout"><aside class="sidebar"><div class="side-label">JJF SOP LIBRARY</div><nav aria-label="SOP library and training"><a class="nav-item tab-1" data-category="" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span class="nav-long">All SOPs and protocols</span><span class="nav-short">All</span></a><a class="nav-item tab-2" data-category="hazardous-waste" href="index.html?category=hazardous-waste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/></svg><span class="nav-long">Hazardous waste</span><span class="nav-short">HW</span></a><a class="nav-item tab-3" data-category="general-compliance" href="index.html?category=general-compliance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M9 5H6v15h12V5h-3"/><path d="m9 13 2 2 4-4"/></svg><span class="nav-long">General compliance</span><span class="nav-short">General</span></a><a class="nav-item tab-4" data-category="reference-sheets" href="index.html?category=reference-sheets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg><span class="nav-long">Forms, drawings, labels</span><span class="nav-short">Sheets</span></a>
+<a class="nav-item training-nav" href="training.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg><span class="nav-long">Training &amp; Quizzes</span><span class="nav-short">Training</span></a></nav><div class="sidebar-note">Procedures and reference sheets from JJF Frozen Foods.<p id="side-offline">Documents you open are kept on this device for reading without internet.</p></div></aside>
+
+<main class="training">
+  <div class="eyebrow">JJF FROZEN FOODS</div>
+  <div class="page-heading">
+    <div>
+      <h1>Training &amp; Quizzes</h1>
+      <p>Choose a test or scan its QR code to start on your phone.</p>
+    </div>
+    <button class="button secondary" id="print-codes" hidden>Print QR codes</button>
+  </div>
+  <div class="training-grid">
+    <article class="section-card">
+      <div class="course-label">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></svg>
+        Workplace safety
+      </div>
+      <h2>HIRAC Quiz</h2>
+      <p>Review cold storage hazards and controls with flashcards, then answer 15 questions. JJF Compliance receives your full quiz results.</p>
+      <a class="button primary" href="hirac-quiz/">Open HIRAC Quiz</a>
+      <div class="qr-row">
+        <img width="123" height="123" src="static/hirac-qr.png" alt="QR code for the HIRAC Quiz">
+        <div class="qr-actions">
+          <a href="static/hirac-qr.png" download="JJF-HIRAC-Quiz-QR.png">Download QR</a>
+        </div>
+      </div>
+    </article>
+    <article class="section-card">
+      <div class="course-label">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v18h14V4h-3M8 2h8v5H8zM8 14l3 3 5-6"/></svg>
+        Receiving &amp; compliance
+      </div>
+      <h2>Receiving &amp; NMIS Exam</h2>
+      <p>Practice receiving procedures and NMIS requirements, then take an exam by topic. Scores stay in this browser.</p>
+      <a class="button primary" href="nmis-exam/">Open NMIS Exam</a>
+      <div class="qr-row">
+        <img width="123" height="123" src="static/nmis-qr.png" alt="QR code for the Receiving and NMIS Exam">
+        <div class="qr-actions">
+          <a href="static/nmis-qr.png" download="JJF-NMIS-Exam-QR.png">Download QR</a>
+        </div>
+      </div>
+    </article>
+  </div>
+  <section class="section-card training-share">
+    <div>
+      <h2>Both tests in one QR code</h2>
+      <p>Scan to open the training menu and choose either test.</p>
+      <a class="menu-link" href="training.html">jjf-frozen-foods.github.io/training.html</a>
+    </div>
+    <div class="qr-row">
+      <img width="135" height="135" src="static/training-qr.png" alt="QR code for the training menu">
+      <div class="qr-actions">
+        <a href="static/training-qr.png" download="JJF-Training-QR.png">Download QR</a>
+      </div>
+    </div>
+  </section>
+  <div class="training-admin">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+    <a href="hirac-quiz/admin.html">HIRAC Admin Dashboard</a>
+    <span>Admin key required to view results.</span>
+  </div>
+  <p class="sr-only" id="share-status" role="status"></p>
+</main></div>
+</body></html>

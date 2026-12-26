@@ -57,3 +57,48 @@ mark.current{background:#f5b83d;box-shadow:0 0 0 2px #f5b83d}
   .offline-bar .button{width:100%}
 }
 @media print{.pdf-tools,.pdf-matches,.offline-bar,.install-button,.included-docs{display:none}.pdf-page{box-shadow:none;border:0;break-after:page}}
+
+/* Training menu and printable QR sheet */
+.training-nav{order:5}
+.training-entry,.training-admin,.course-label,.qr-row,.training-share{display:flex;align-items:center;gap:12px}
+.training-entry{padding:13px 16px;border-radius:10px;background:var(--pale);border:1px solid #bedadc;text-decoration:none;margin-bottom:16px}
+.training-entry span,.training-admin span{font-size:13px;color:var(--slate)}
+.training-entry:hover{border-color:var(--teal)}
+.training-entry svg,.training svg{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.training-entry svg{margin-left:auto}
+.training .page-heading{flex-wrap:wrap}
+.training .page-heading .button{white-space:nowrap}
+.training-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.training-grid article{display:flex;flex-direction:column;margin:0}
+.course-label{gap:8px;color:var(--teal);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.training-grid article:nth-child(2) .course-label{color:#355c96}
+.training-grid h2{font-size:22px}
+.training .section-card p{color:var(--slate);font-size:14px;margin:8px 0 18px}
+.training-grid .primary{margin-top:auto}
+.qr-row{justify-content:center;gap:clamp(8px,2vw,24px)}
+.training-grid .qr-row{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.qr-row img{max-width:51%;height:auto;image-rendering:pixelated}
+.qr-actions{display:flex;flex-direction:column;align-items:flex-start}
+.qr-actions a,.qr-actions button{background:none;border:0;color:var(--teal-dark);font-weight:600;font-size:14px;padding:10px 0;text-decoration:underline;text-underline-offset:3px;text-align:left;min-height:42px}
+.training-share{justify-content:space-between;flex-wrap:wrap;padding-block:16px}
+.training-share .qr-row{margin:auto 0}
+.training .training-share p{margin-bottom:6px}
+.menu-link{overflow-wrap:anywhere;font-size:14px}
+.training-admin{flex-wrap:wrap;gap:6px 10px;font-size:14px;color:var(--slate)}
+.training-admin a{font-weight:600}
+@media(max-width:960px){
+  .training-grid{grid-template-columns:1fr}
+  .training-share .qr-row{width:100%}
+  .training-entry{display:grid;grid-template-columns:1fr auto;gap:2px}
+  .training-entry svg{grid-column:2;grid-row:1/3}
+}
+@media print{
+  .training-entry,.training .button,.training-admin,.qr-actions,.training-grid article p{display:none}
+  .training{padding:0;max-width:none}
+  .training-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .training .section-card{box-shadow:none;break-inside:avoid;text-align:center}
+  .training .course-label{justify-content:center}
+  .training-share{display:block}
+  .training .qr-row{border:none;margin:0;padding-top:12px}
+  .qr-row img{width:46mm;max-width:100%}
+}
